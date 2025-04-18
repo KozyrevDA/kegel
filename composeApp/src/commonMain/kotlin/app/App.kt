@@ -2,6 +2,7 @@ package app
 
 import Platform
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -12,6 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import di.Koin.koinConfiguration
@@ -73,7 +75,7 @@ private fun AppContent(
                     routeBottom.value = route
 
                     when (routeBottom.value) {
-                        AppNavDestinations.MapScreenDestinations -> navigationActions.navigateToMapScreen()
+                        AppNavDestinations.MapScreenDestinations -> navigationActions.navigateToOnboardingScreen()
                         AppNavDestinations.CreatePlanScreenDestinations -> navigationActions.navigateToCreatePlanScreen()
                         AppNavDestinations.SubscriptionScreenDestinations -> navigationActions.navigateToSubscriptionScreen()
                     }
@@ -82,6 +84,11 @@ private fun AppContent(
         }
     ) {
         AppNavGraph(
+            modifier = Modifier.padding(
+                bottom = with(LocalDensity.current) {
+                    (heightBottomBarInPx.value * 1.2F).toDp()
+                }
+            ),
             navController = navController,
             navigationActions = navigationActions,
             startDestination = initialRoute

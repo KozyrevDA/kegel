@@ -14,4 +14,7 @@ object AppNavDestinations {
 
     @Serializable
     object TrainingScreenDestinations
+
+    @Serializable
+    object OnboardingScreenDestinations
 }

@@ -8,6 +8,21 @@ class AppNavigationActions(private val navController: NavHostController) {
         navController.popBackStack()
     }
 
+    fun navigateToOnboardingScreen(popUpTo: Boolean = false) {
+        navController.navigate(
+            route = AppNavDestinations.OnboardingScreenDestinations,
+            navOptions = navOptions {
+                launchSingleTop = true
+                restoreState = true
+                if (popUpTo) {
+                    popUpTo(0) {
+                        inclusive = true
+                    }
+                }
+            }
+        )
+    }
+
     fun navigateToMapScreen(popUpTo: Boolean = false) {
         navController.navigate(
             route = AppNavDestinations.MapScreenDestinations,

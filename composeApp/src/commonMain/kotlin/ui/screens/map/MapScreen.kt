@@ -70,12 +70,18 @@ fun MapScreen(
         Day(id = 4, progress = Random.nextInt(101), close = true)
     )
 
-    MapScreenContent(days = days)
+    MapScreenContent(
+        days = days,
+        onClick = {
+            navigationActions.navigateToTrainingScreen()
+        }
+    )
 }
 
 @Composable
 private fun MapScreenContent(
     days: List<Day>,
+    onClick: (Day) -> Unit,
     modifier: Modifier = Modifier
         .fillMaxSize()
         .padding(horizontal = 20.dp),
@@ -111,7 +117,7 @@ private fun MapScreenContent(
         }
         DaysLine()
 
-        DaysMap(days = days, onClick = {})
+        DaysMap(days = days, onClick = onClick)
     }
 }
 
@@ -270,12 +276,12 @@ private fun DaysMap(
                 Box(
                     modifier = Modifier
                         .size(90.dp)
-                        .offset(x = dayOffsetX, y = if (day.close) 2.dp else 8.dp)
+                        .offset(x = dayOffsetX, y = 2.dp)
                         .background(
                             color = Color.Black.copy(alpha = .01F),
                             shape = CircleShape
                         )
-                        .shadow(elevation = 2.dp, shape = CircleShape)
+                        .shadow(elevation = if (day.close) 2.dp else 6.dp, shape = CircleShape)
                 )
 
                 DayCircle(
@@ -300,7 +306,11 @@ private fun DayCircle(
     Box(
         modifier = modifier
             .offset(x = dayOffsetX)
-            .clickable { onClick(day) },
+            .clip(shape = shape)
+            .clickable {
+                if (day.close) return@clickable
+                onClick(day)
+            },
         contentAlignment = Alignment.Center
     ) {
         if (day.close) {

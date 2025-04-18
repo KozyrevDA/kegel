@@ -1,14 +1,21 @@
 package ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -18,12 +25,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import ui.theme.BrightBlue
+import ui.theme.DividerGray
+import utils.extensions.tdp
 
 @Composable
 fun ButtonBottomNav(
@@ -68,5 +80,45 @@ fun ButtonBottomNav(
                 } else null
             )
         }
+    }
+}
+
+@Composable
+fun WhiteBlueButton(
+    text: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier.size(350.dp, 65.dp),
+) {
+    val shape = RoundedCornerShape(19.dp)
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val backgroundColor = if (isPressed || isSelected) {
+        BrightBlue
+    } else {
+        MaterialTheme.colorScheme.background
+    }
+    val contentColor = if (isPressed || isSelected) {
+        MaterialTheme.colorScheme.background
+    } else {
+        Color.Black
+    }
+
+    Button(
+        modifier = modifier.shadow(elevation = 8.dp, shape = shape),
+        shape = shape,
+        border = BorderStroke(1.dp, DividerGray),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = backgroundColor,
+            contentColor = contentColor
+        ),
+        interactionSource = interactionSource,
+        onClick = onClick
+    ) {
+        Text(
+            text = text,
+            fontSize = 26.tdp,
+            fontWeight = FontWeight.Medium
+        )
     }
 }
