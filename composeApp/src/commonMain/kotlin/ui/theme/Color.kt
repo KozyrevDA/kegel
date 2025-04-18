@@ -1,0 +1,25 @@
+package ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+val LightGrayBackground = Color(0xFFE0E0E0)
+val SoftLavender = Color(0xFF9B7FFF)
+val DeepPurple = Color(0xFF542AE7)
+val MediumLavender = Color(0xFF825FFE)
+val DarkGray = Color(0xFF555555)
+val NeonGreen = Color(0xFF00CB25)
+val MediumGray = Color(0xFFB1B1B1)
+val SoftCream = Color(0xFFFFF6E0)
+val LightPeriwinkle = Color(0xFFEFF0FF)
+val PaleBlue = Color(0xFFCFE6FF)
+val SoftPeach = Color(0xFFFEF5E4)
+val MangoOrange = Color(0xFFF79712)
+val DividerGray = Color(0xFFDFDFDF)
+val EmeraldGreen = Color(0xFF008F1A)
+val PurpleAccent = Color(0xFF6106EE)
+val DeepIndigo = Color(0xFF2B00FF)
+val ScarletRed = Color(0xFFFF1100)
+val CloudyLilac = Color(0xFFE8EDFB)
+val SnowGray = Color(0xFFF6F6F6)
+val IndigoBlue = Color(0xFF1D4ED8)
+val Charcoal = Color(0xFF404040)
