@@ -1,0 +1,176 @@
+package ui.screens.onboarding.pages
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.dp
+import kegel_multi.composeapp.generated.resources.Res
+import kegel_multi.composeapp.generated.resources.enter
+import kegel_multi.composeapp.generated.resources.go
+import kegel_multi.composeapp.generated.resources.have_account
+import kegel_multi.composeapp.generated.resources.ic_main
+import kegel_multi.composeapp.generated.resources.kegel_recommender
+import kegel_multi.composeapp.generated.resources.start_with_u_goal
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import ui.components.WhiteBlueButton
+import ui.theme.BrightBlue
+import utils.extensions.tdp
+
+@Composable
+fun Page0(onNextPage: () -> Unit) {
+    var selected by remember { mutableStateOf<Int?>(null) }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(24.dp)
+        ) {
+            //TODO change Res to icon app
+            Image(
+                painter = painterResource(Res.drawable.ic_main),
+                contentDescription = null
+            )
+
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.kegel_recommender),
+                fontSize = 18.tdp,
+                fontWeight = FontWeight.Medium,
+                color = Color.Black,
+                textAlign = TextAlign.Center
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                repeat(4) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1F)
+                            .height(52.dp)
+                            .background(Color.Gray)
+                    )
+                }
+            }
+
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.start_with_u_goal),
+                fontSize = 20.tdp,
+                fontWeight = FontWeight.Medium,
+                color = Color.Black,
+                textAlign = TextAlign.Center
+            )
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                WhiteBlueButton(
+                    text = "Получать более яркие оргазмы",
+                    isSelected = selected == 1,
+                    textSize = 16.tdp,
+                    onClick = { selected = if (selected == 1) null else 1 }
+                )
+
+                WhiteBlueButton(
+                    text = "Иметь более долгий секс",
+                    isSelected = selected == 2,
+                    textSize = 16.tdp,
+                    onClick = { selected = if (selected == 2) null else 2 }
+                )
+
+                WhiteBlueButton(
+                    text = "Иметь более жесткие эрекции",
+                    isSelected = selected == 3,
+                    textSize = 16.tdp,
+                    onClick = { selected = if (selected == 3) null else 3 }
+                )
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .padding(bottom = 12.dp)
+                .align(Alignment.BottomCenter),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Button(
+                modifier = Modifier.size(320.dp, 55.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = BrightBlue,
+                    contentColor = MaterialTheme.colorScheme.background
+                ),
+                enabled = selected != null,
+                onClick = onNextPage
+            ) {
+                Text(
+                    text = stringResource(Res.string.go),
+                    fontSize = 20.tdp,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = stringResource(Res.string.have_account),
+                    fontSize = 14.tdp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color.Black,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                Text(
+                    text = buildAnnotatedString {
+                        append(stringResource(Res.string.enter))
+                        withLink(LinkAnnotation.Url("")) {
+                            append("")
+                        }
+                    },
+                    fontSize = 14.tdp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.tertiary,
+                    textAlign = TextAlign.Center
+                )
+            }
+        }
+    }
+}

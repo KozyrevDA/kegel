@@ -54,13 +54,13 @@ import kegel_multi.composeapp.generated.resources.sub_preview_3
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
+import ui.components.ContinueButton
 import ui.navigation.AppNavigationActions
 import ui.theme.CloudyLilac
 import ui.theme.DeepIndigo
 import ui.theme.DividerGray
 import ui.theme.IndigoBlue
 import ui.theme.PurpleAccent
-import ui.theme.ScarletRed
 import ui.theme.SnowGray
 import utils.extensions.tdp
 import kotlin.random.Random
@@ -417,23 +417,6 @@ private fun PlanButton(
             fontSize = 24.tdp,
             color = Color.White,
             fontWeight = FontWeight.SemiBold,
-        )
-    }
-}
-
-@Composable
-private fun ContinueButton(modifier: Modifier = Modifier.size(320.dp, 55.dp)) {
-    val shape = RoundedCornerShape(15.dp)
-
-    Box(
-        modifier = modifier.background(color = ScarletRed, shape = shape),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = "Продолжить",
-            fontSize = 20.tdp,
-            fontWeight = FontWeight.Medium,
-            color = Color.White
         )
     }
 }

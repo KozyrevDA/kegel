@@ -32,9 +32,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import kegel_multi.composeapp.generated.resources.Res
+import kegel_multi.composeapp.generated.resources.continue_str
+import org.jetbrains.compose.resources.stringResource
 import ui.theme.BrightBlue
 import ui.theme.DividerGray
+import ui.theme.ScarletRed
 import utils.extensions.tdp
 
 @Composable
@@ -88,6 +93,7 @@ fun WhiteBlueButton(
     text: String,
     isSelected: Boolean,
     onClick: () -> Unit,
+    textSize: TextUnit = 26.tdp,
     modifier: Modifier = Modifier.size(350.dp, 65.dp),
 ) {
     val shape = RoundedCornerShape(19.dp)
@@ -117,7 +123,34 @@ fun WhiteBlueButton(
     ) {
         Text(
             text = text,
-            fontSize = 26.tdp,
+            fontSize = textSize,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+fun ContinueButton(
+    text: String = stringResource(Res.string.continue_str),
+    isActive: Boolean = true,
+    onClick: () -> Unit = {},
+    modifier: Modifier = Modifier.size(320.dp, 55.dp),
+) {
+    val shape = RoundedCornerShape(15.dp)
+
+    Button(
+        modifier = modifier.clickable(onClick = onClick),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = ScarletRed,
+            contentColor = MaterialTheme.colorScheme.background,
+        ),
+        enabled = isActive,
+        shape = shape,
+        onClick = onClick
+    ) {
+        Text(
+            text = text,
+            fontSize = 20.tdp,
             fontWeight = FontWeight.Medium
         )
     }

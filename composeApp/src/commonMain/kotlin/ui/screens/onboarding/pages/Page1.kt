@@ -17,16 +17,22 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kegel_multi.composeapp.generated.resources.Res
+import kegel_multi.composeapp.generated.resources.age_range_18_30
+import kegel_multi.composeapp.generated.resources.age_range_31_55
+import kegel_multi.composeapp.generated.resources.age_range_over_55
+import kegel_multi.composeapp.generated.resources.choose_age
+import org.jetbrains.compose.resources.stringResource
 import ui.components.WhiteBlueButton
 import utils.extensions.tdp
 
 @Composable
 fun Page1(onNextPage: () -> Unit) {
-    var selected by remember { mutableStateOf("") }
+    var selected by remember { mutableStateOf<Int?>(null) }
 
     Text(
         modifier = Modifier.fillMaxWidth(),
-        text = "Выберите возрастной\nдиапазон",
+        text = stringResource(Res.string.choose_age),
         fontSize = 24.tdp,
         fontWeight = FontWeight.Medium,
         color = Color.Black,
@@ -41,32 +47,35 @@ fun Page1(onNextPage: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
         WhiteBlueButton(
-            text = "18-30",
-            isSelected = selected == "18-30",
+            text = stringResource(Res.string.age_range_18_30),
+            isSelected = selected == 1,
             onClick = {
-                if (selected != "") return@WhiteBlueButton
-                selected = "18-30"
-                onNextPage()
+                if (selected == null) {
+                    selected = 1
+                    onNextPage()
+                }
             }
         )
 
         WhiteBlueButton(
-            text = "31-55",
-            isSelected = selected == "31-55",
+            text = stringResource(Res.string.age_range_31_55),
+            isSelected = selected == 2,
             onClick = {
-                if (selected != "") return@WhiteBlueButton
-                selected = "31-55"
-                onNextPage()
+                if (selected == null) {
+                    selected = 2
+                    onNextPage()
+                }
             }
         )
 
         WhiteBlueButton(
-            text = "55+",
-            isSelected = selected == "55+",
+            text = stringResource(Res.string.age_range_over_55),
+            isSelected = selected == 3,
             onClick = {
-                if (selected != "") return@WhiteBlueButton
-                selected = "55+"
-                onNextPage()
+                if (selected == null) {
+                    selected = 3
+                    onNextPage()
+                }
             }
         )
     }

@@ -31,7 +31,7 @@ fun App() {
         val navController = rememberNavController()
         val navigationActions = remember(navController) { AppNavigationActions(navController) }
         val routeBottom: MutableState<Any> = remember {
-            mutableStateOf(AppNavDestinations.MapScreenDestinations)
+            mutableStateOf(AppNavDestinations.OnboardingScreenDestinations)
         }
         val heightBottomBarInPx = remember { mutableIntStateOf(0) }
 
