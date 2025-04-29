@@ -42,11 +42,17 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kegel_multi.composeapp.generated.resources.Res
+import kegel_multi.composeapp.generated.resources.completed
 import kegel_multi.composeapp.generated.resources.ic_back_bottom
 import kegel_multi.composeapp.generated.resources.ic_back_top
 import kegel_multi.composeapp.generated.resources.ic_next
 import kegel_multi.composeapp.generated.resources.ic_pause
+import kegel_multi.composeapp.generated.resources.seconds_30
+import kegel_multi.composeapp.generated.resources.start
+import kegel_multi.composeapp.generated.resources.stop
+import kegel_multi.composeapp.generated.resources.time_remaining
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
 import ui.components.Lottie
@@ -125,7 +131,7 @@ private fun TrainingScreenContent(
             TopProgress(progress = Random.nextInt(101))
 
             Text(
-                text = "30 сек",
+                text = stringResource(Res.string.seconds_30),
                 fontSize = (maxHeight * .05F).value.toDouble().tdp,
                 fontWeight = FontWeight.SemiBold
             )
@@ -169,7 +175,7 @@ private fun TopProgress(
 ) {
     Column(modifier = modifier) {
         Text(
-            text = "Выполнено",
+            text = stringResource(Res.string.completed),
             fontSize = 14.tdp,
             color = DarkGray,
             fontWeight = FontWeight.SemiBold
@@ -178,7 +184,7 @@ private fun TopProgress(
         MultiColorProgressBar(progress = progress)
 
         Text(
-            text = "Осталось:  5:00 минут",
+            text = stringResource(Res.string.time_remaining),
             fontSize = 14.tdp,
             color = Color.DarkGray,
             fontWeight = FontWeight.SemiBold
@@ -272,7 +278,11 @@ private fun TrainingTimer(
             contentAlignment = Alignment.Center
         ) {
             Text(
-                text = if (isEnabled) "STOP" else "START",
+                text = if (isEnabled) {
+                    stringResource(Res.string.stop)
+                } else {
+                    stringResource(Res.string.start)
+                },
                 fontSize = (maxHeight * .154F).value.toDouble().tdp,
                 color = Color.White,
                 fontWeight = FontWeight.SemiBold

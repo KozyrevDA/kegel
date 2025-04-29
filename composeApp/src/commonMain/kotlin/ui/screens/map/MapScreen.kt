@@ -39,11 +39,16 @@ import androidx.compose.ui.unit.dp
 import data.model.Day
 import data.model.DaysLineItemType
 import kegel_multi.composeapp.generated.resources.Res
+import kegel_multi.composeapp.generated.resources.day
+import kegel_multi.composeapp.generated.resources.days_in_a_row
+import kegel_multi.composeapp.generated.resources.duration
 import kegel_multi.composeapp.generated.resources.ic_current_day
 import kegel_multi.composeapp.generated.resources.ic_day_close
 import kegel_multi.composeapp.generated.resources.ic_flame_keggle
 import kegel_multi.composeapp.generated.resources.ic_power_keggle
 import kegel_multi.composeapp.generated.resources.ic_timer_keggle
+import kegel_multi.composeapp.generated.resources.strength
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
 import ui.navigation.AppNavigationActions
@@ -98,19 +103,19 @@ private fun MapScreenContent(
         ) {
             CardMap(
                 value = "7",
-                text = "Дней подряд",
+                text = stringResource(Res.string.days_in_a_row),
                 color = SoftCream,
                 icon = vectorResource(Res.drawable.ic_flame_keggle)
             )
             CardMap(
                 value = "9",
-                text = "Сила",
+                text = stringResource(Res.string.strength),
                 color = LightPeriwinkle,
                 icon = vectorResource(Res.drawable.ic_power_keggle)
             )
             CardMap(
                 value = "3",
-                text = "Длительность",
+                text = stringResource(Res.string.duration),
                 color = PaleBlue,
                 icon = vectorResource(Res.drawable.ic_timer_keggle)
             )
@@ -336,7 +341,7 @@ private fun DayCircle(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "День ${day.id}",
+                    text = stringResource(Res.string.day).plus(" ${day.id}"),
                     fontSize = 15.tdp,
                     color = Color.White
                 )

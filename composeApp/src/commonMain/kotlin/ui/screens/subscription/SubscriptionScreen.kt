@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -27,31 +27,75 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import data.model.ReviewUser
 import kegel_multi.composeapp.generated.resources.Res
+import kegel_multi.composeapp.generated.resources.after
+import kegel_multi.composeapp.generated.resources.arnold
+import kegel_multi.composeapp.generated.resources.bad_habits_warning
+import kegel_multi.composeapp.generated.resources.before
+import kegel_multi.composeapp.generated.resources.breathing
+import kegel_multi.composeapp.generated.resources.breathing_benefits
+import kegel_multi.composeapp.generated.resources.breathing_exercises
+import kegel_multi.composeapp.generated.resources.challenges
+import kegel_multi.composeapp.generated.resources.fitness
+import kegel_multi.composeapp.generated.resources.fitness_benefits
+import kegel_multi.composeapp.generated.resources.fitness_exercises
+import kegel_multi.composeapp.generated.resources.free
 import kegel_multi.composeapp.generated.resources.ic_check_kegle
 import kegel_multi.composeapp.generated.resources.ic_cross_kegle
 import kegel_multi.composeapp.generated.resources.ic_crown_kegle
 import kegel_multi.composeapp.generated.resources.ic_star_kegle
+import kegel_multi.composeapp.generated.resources.improve_sexual_health
+import kegel_multi.composeapp.generated.resources.kegel
+import kegel_multi.composeapp.generated.resources.kegel_beginner_plan
+import kegel_multi.composeapp.generated.resources.kegel_explained
+import kegel_multi.composeapp.generated.resources.kegel_regular_benefits
+import kegel_multi.composeapp.generated.resources.one_month
+import kegel_multi.composeapp.generated.resources.pelvic_test
+import kegel_multi.composeapp.generated.resources.personal_plan
+import kegel_multi.composeapp.generated.resources.personal_program_created
 import kegel_multi.composeapp.generated.resources.plan_after
 import kegel_multi.composeapp.generated.resources.plan_before
 import kegel_multi.composeapp.generated.resources.plan_breath
 import kegel_multi.composeapp.generated.resources.plan_fitness
 import kegel_multi.composeapp.generated.resources.plan_kegel
+import kegel_multi.composeapp.generated.resources.plan_ready
+import kegel_multi.composeapp.generated.resources.premium
+import kegel_multi.composeapp.generated.resources.review_1
+import kegel_multi.composeapp.generated.resources.review_2
+import kegel_multi.composeapp.generated.resources.review_3
+import kegel_multi.composeapp.generated.resources.review_4
+import kegel_multi.composeapp.generated.resources.review_5
+import kegel_multi.composeapp.generated.resources.review_author_1
+import kegel_multi.composeapp.generated.resources.review_author_2
+import kegel_multi.composeapp.generated.resources.review_author_3
+import kegel_multi.composeapp.generated.resources.review_author_4
+import kegel_multi.composeapp.generated.resources.review_author_5
+import kegel_multi.composeapp.generated.resources.science_based_tips
+import kegel_multi.composeapp.generated.resources.sex_health_tips
+import kegel_multi.composeapp.generated.resources.six_months
 import kegel_multi.composeapp.generated.resources.sub_arnold
 import kegel_multi.composeapp.generated.resources.sub_preview_1
 import kegel_multi.composeapp.generated.resources.sub_preview_2
 import kegel_multi.composeapp.generated.resources.sub_preview_3
+import kegel_multi.composeapp.generated.resources.tips_challenges
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
 import ui.components.ContinueButton
@@ -63,25 +107,13 @@ import ui.theme.IndigoBlue
 import ui.theme.PurpleAccent
 import ui.theme.SnowGray
 import utils.extensions.tdp
-import kotlin.random.Random
 
 @Composable
 fun SubscriptionScreen(
     navigationActions: AppNavigationActions,
     viewModel: SubscriptionViewModel = koinViewModel(),
 ) {
-    val reviews = buildList {
-        repeat(10) {
-            add(
-                ReviewUser(
-                    id = it,
-                    name = "Name $it",
-                    text = "lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem lorem",
-                    stars = Random.nextInt(1, 6)
-                )
-            )
-        }
-    }
+    val reviews = generateReviews()
 
     SubscriptionScreenContent(reviews = reviews)
 }
@@ -99,8 +131,7 @@ private fun SubscriptionScreenContent(
     ) {
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = "Твой персональный план\n" +
-                    "Кегеля готов!",
+            text = stringResource(Res.string.plan_ready),
             fontSize = 28.tdp,
             lineHeight = 40.tdp,
             fontWeight = FontWeight.SemiBold,
@@ -111,10 +142,7 @@ private fun SubscriptionScreenContent(
 
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = "Улучшите свое сексуальное здоровье\n" +
-                    "с помощью научно доказанного и\n" +
-                    "простого для выполнения метода\n" +
-                    "Кегеля.",
+            text = stringResource(Res.string.improve_sexual_health),
             fontSize = 18.tdp,
             lineHeight = 25.tdp,
             fontWeight = FontWeight.SemiBold,
@@ -143,7 +171,7 @@ private fun SubscriptionScreenContent(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "Перед",
+                    text = stringResource(Res.string.before),
                     fontSize = 16.tdp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -163,7 +191,7 @@ private fun SubscriptionScreenContent(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "После",
+                    text = stringResource(Res.string.after),
                     fontSize = 16.tdp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -196,7 +224,7 @@ private fun SubscriptionScreenContent(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "Кегель",
+                    text = stringResource(Res.string.kegel),
                     fontSize = 16.tdp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -216,7 +244,7 @@ private fun SubscriptionScreenContent(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "Фитнес",
+                    text = stringResource(Res.string.fitness),
                     fontSize = 16.tdp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -236,7 +264,7 @@ private fun SubscriptionScreenContent(
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "Дыхание",
+                    text = stringResource(Res.string.breathing),
                     fontSize = 16.tdp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -263,7 +291,7 @@ private fun SubscriptionScreenContent(
 
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = "Советы по сексуальной\nжизни и вызовы",
+            text = stringResource(Res.string.tips_challenges),
             fontSize = 24.tdp,
             lineHeight = 26.tdp,
             fontWeight = FontWeight.SemiBold,
@@ -307,19 +335,8 @@ private fun SubscriptionScreenContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            SubDescRow(
-                text = "Некоторые вредные привычки негативно\n" +
-                        "влияют на сексуальное желание и\n" +
-                        "производительность. Увеличьте преимущества\n" +
-                        "упражнений Кегеля с помощью вызовов"
-            )
-
-            SubDescRow(
-                text = "С советами, основанными на научных\n" +
-                        "исследованиях, вы сможете улучшить свою\n" +
-                        "производительность, лучше узнать своего\n" +
-                        "партнера и оживить свою сексуальную жизнь."
-            )
+            SubDescRow(text = stringResource(Res.string.bad_habits_warning))
+            SubDescRow(text = stringResource(Res.string.science_based_tips))
         }
 
         Spacer(modifier = Modifier.height(30.dp))
@@ -346,14 +363,14 @@ private fun PlansButtonsPanel(
             verticalArrangement = Arrangement.spacedBy(25.dp)
         ) {
             PlanButton(
-                text = "1 Месяц",
+                text = stringResource(Res.string.one_month),
                 price = "6,99$",
                 isSelected = true,
                 colors = listOf(PurpleAccent, DeepIndigo)
             )
 
             PlanButton(
-                text = "6 Месяцев",
+                text = stringResource(Res.string.six_months),
                 price = "35,99$",
                 isSelected = false,
                 colors = listOf(DeepIndigo, PurpleAccent)
@@ -431,31 +448,10 @@ private fun SubDescPanel(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        SubDescRow(
-            text = "Создана ваша личная программа упражнений\n" +
-                    "Кегеля, фитнеса и дыхания."
-        )
-        SubDescRow(
-            text = "Программа упражнений Кегеля (начинающий\n" +
-                    "уровень) была создана с 3 занятиями в день \n" +
-                    "для каждого уровня. Мы рекомендуем\n" +
-                    "выполнять как минимум 2 занятия ежедневно."
-        )
-        SubDescRow(
-            text = "Сильные мышцы живота и ног увеличивают\n" +
-                    "сексуальное желание и производительность.\n" +
-                    "Фитнес-упражнения (начинающий уровень)\n" +
-                    "для укрепления этих групп мышц добавлены \n" +
-                    "в вашу программу."
-        )
-        SubDescRow(
-            text = "Правильный контроль дыхания снижает\n" +
-                    "напряжение в вашем теле и разуме,\n" +
-                    "увеличивая вашу концентрацию на\n" +
-                    "сексуальной активности. Техники дыхания,\n" +
-                    "созданные специально для вас, были\n" +
-                    "добавлены в вашу программу."
-        )
+        SubDescRow(text = stringResource(Res.string.personal_program_created))
+        SubDescRow(text = stringResource(Res.string.kegel_beginner_plan))
+        SubDescRow(text = stringResource(Res.string.fitness_benefits))
+        SubDescRow(text = stringResource(Res.string.breathing_benefits))
     }
 }
 
@@ -513,18 +509,13 @@ private fun KegleDescPanel(
         )
 
         Text(
-            text = "Арнолд",
+            text = stringResource(Res.string.arnold),
             fontSize = 16.tdp,
             fontWeight = FontWeight.Medium
         )
 
         Text(
-            text = "Техника Кегеля - это научно доказанный вид\n" +
-                    "упражнений, направленный на укрепление\n" +
-                    "мышц тазового дна для предотвращения\n" +
-                    "и лечения преждевременной эякуляции,\n" +
-                    "улучшения оргазма и сексуальной\n" +
-                    "активности.",
+            text = stringResource(Res.string.kegel_explained),
             fontSize = 14.tdp,
             fontWeight = FontWeight.Medium
         )
@@ -532,10 +523,7 @@ private fun KegleDescPanel(
         Spacer(modifier = Modifier.height(15.dp))
 
         Text(
-            text = "Регулярно выполняя упражнения Кегеля,\n" +
-                    "вы можете дольше продержаться, иметь\n" +
-                    "более сильные эрекции и более интенсивные\n" +
-                    "оргазмы.",
+            text = stringResource(Res.string.kegel_regular_benefits),
             fontSize = 14.tdp,
             fontWeight = FontWeight.Medium
         )
@@ -552,19 +540,31 @@ private fun ReviewsUsersRow(
         .padding(20.dp),
 ) {
     val lazyListState = rememberLazyListState()
+    val density = LocalDensity.current
+    var heightUserCard by remember { mutableStateOf(0.dp) }
 
     BoxWithConstraints {
         LazyRow(
-            modifier = modifier,
+            modifier = modifier.run {
+                if (heightUserCard > 0.dp) {
+                    height(heightUserCard)
+                } else this
+            },
             state = lazyListState,
             horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            items(reviews) {
+            itemsIndexed(reviews) { index, card ->
                 ReviewUserCard(
-                    modifier = Modifier.width(maxWidth * .7F),
-                    name = it.name,
-                    text = it.text,
-                    stars = it.stars
+                    modifier = Modifier
+                        .width(maxWidth * .7F)
+                        .onGloballyPositioned { coord ->
+                            if (index == 0) {
+                                heightUserCard = with(density) { coord.size.height.toDp() }
+                            }
+                        },
+                    name = card.name,
+                    text = card.text,
+                    stars = card.stars
                 )
             }
         }
@@ -609,8 +609,7 @@ private fun ReviewUserCard(
                 modifier = Modifier.fillMaxWidth(),
                 text = text,
                 fontSize = 16.tdp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 3
+                fontWeight = FontWeight.Medium
             )
 
             Spacer(modifier = Modifier.height(5.dp))
@@ -659,18 +658,18 @@ private fun PlanItemFree(modifier: Modifier = Modifier.fillMaxWidth()) {
                 .padding(horizontal = 10.dp, vertical = 18.dp)
         ) {
             Text(
-                text = "Бесплатно",
+                text = stringResource(Res.string.free),
                 fontSize = 20.tdp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color.White
             )
             Spacer(modifier = Modifier.height(16.dp))
-            PlanItemRow(text = "Фитнес упражнения", isInclude = true)
-            PlanItemRow(text = "Тест на Мышцы Тазового Дн", isInclude = true)
-            PlanItemRow(text = "Личный План", isInclude = false)
-            PlanItemRow(text = "Вызовы", isInclude = false)
-            PlanItemRow(text = "Советы по сексуальному здоровью", isInclude = false)
-            PlanItemRow(text = "Дыхательный Упражнения", isInclude = false)
+            PlanItemRow(text = stringResource(Res.string.fitness_exercises), isInclude = true)
+            PlanItemRow(text = stringResource(Res.string.pelvic_test), isInclude = true)
+            PlanItemRow(text = stringResource(Res.string.personal_plan), isInclude = false)
+            PlanItemRow(text = stringResource(Res.string.challenges), isInclude = false)
+            PlanItemRow(text = stringResource(Res.string.sex_health_tips), isInclude = false)
+            PlanItemRow(text = stringResource(Res.string.breathing_exercises), isInclude = false)
         }
     }
 }
@@ -686,18 +685,18 @@ private fun PlanItemPremium(modifier: Modifier = Modifier.fillMaxWidth()) {
                 .padding(horizontal = 10.dp, vertical = 18.dp)
         ) {
             Text(
-                text = "Премиум",
+                text = stringResource(Res.string.premium),
                 fontSize = 20.tdp,
                 fontWeight = FontWeight.Medium,
                 color = Color.White
             )
             Spacer(modifier = Modifier.height(16.dp))
-            PlanItemRow(text = "Фитнес упражнения", isInclude = true)
-            PlanItemRow(text = "Тест на Мышцы Тазового Дн", isInclude = true)
-            PlanItemRow(text = "Личный План", isInclude = true)
-            PlanItemRow(text = "Вызовы", isInclude = true)
-            PlanItemRow(text = "Советы по сексуальному здоровью", isInclude = true)
-            PlanItemRow(text = "Дыхательный Упражнения", isInclude = true)
+            PlanItemRow(text = stringResource(Res.string.fitness_exercises), isInclude = true)
+            PlanItemRow(text = stringResource(Res.string.pelvic_test), isInclude = true)
+            PlanItemRow(text = stringResource(Res.string.personal_plan), isInclude = true)
+            PlanItemRow(text = stringResource(Res.string.challenges), isInclude = true)
+            PlanItemRow(text = stringResource(Res.string.sex_health_tips), isInclude = true)
+            PlanItemRow(text = stringResource(Res.string.breathing_exercises), isInclude = true)
         }
     }
 }
@@ -744,4 +743,48 @@ private fun PlanItemRow(
             lineHeight = 11.tdp
         )
     }
+}
+
+@Composable
+private fun generateReviews() = buildList {
+    add(
+        ReviewUser(
+            id = 1,
+            name = stringResource(Res.string.review_author_1),
+            text = stringResource(Res.string.review_1),
+            stars = 5
+        )
+    )
+    add(
+        ReviewUser(
+            id = 2,
+            name = stringResource(Res.string.review_author_2),
+            text = stringResource(Res.string.review_2),
+            stars = 5
+        )
+    )
+    add(
+        ReviewUser(
+            id = 3,
+            name = stringResource(Res.string.review_author_3),
+            text = stringResource(Res.string.review_3),
+            stars = 5
+        )
+    )
+    add(
+        ReviewUser(
+            id = 4,
+            name = stringResource(Res.string.review_author_4),
+            text = stringResource(Res.string.review_4),
+            stars = 5
+        )
+    )
+    add(
+        ReviewUser(
+            id = 5,
+            name = stringResource(Res.string.review_author_5),
+            text = stringResource(Res.string.review_5),
+            stars = 5
+        )
+    )
 }

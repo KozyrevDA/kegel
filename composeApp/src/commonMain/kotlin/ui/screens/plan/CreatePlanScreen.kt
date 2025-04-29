@@ -33,8 +33,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kegel_multi.composeapp.generated.resources.Res
 import kegel_multi.composeapp.generated.resources.ic_check_kegle
+import kegel_multi.composeapp.generated.resources.kegel_plan_analyzing
+import kegel_multi.composeapp.generated.resources.kegel_plan_choosing_exercises
+import kegel_multi.composeapp.generated.resources.kegel_plan_creating
+import kegel_multi.composeapp.generated.resources.kegel_plan_done
+import kegel_multi.composeapp.generated.resources.kegel_plan_scheduling
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
 import ui.navigation.AppNavigationActions
@@ -76,8 +82,7 @@ private fun CreatePlanScreenContent(
     ) {
         Text(
             modifier = Modifier.fillMaxWidth(),
-            text = "Создание вашего личного плана\n" +
-                    "Кегеля…",
+            text = stringResource(Res.string.kegel_plan_creating),
             fontSize = 20.tdp,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center
@@ -142,19 +147,19 @@ private fun PlanStepsPanel(
 ) {
     Column(modifier = modifier) {
         PlanStepRow(
-            text = "Анализ...",
+            text = stringResource(Res.string.kegel_plan_analyzing),
             isDone = progress >= 25
         )
         PlanStepRow(
-            text = "Выбор упражнений…",
+            text = stringResource(Res.string.kegel_plan_choosing_exercises),
             isDone = progress >= 50
         )
         PlanStepRow(
-            text = "Планирование тренировок…",
+            text = stringResource(Res.string.kegel_plan_scheduling),
             isDone = progress >= 75
         )
         PlanStepRow(
-            text = "СДЕЛАНО!",
+            text = stringResource(Res.string.kegel_plan_done),
             isDone = progress >= 100
         )
     }

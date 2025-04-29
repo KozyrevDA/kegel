@@ -34,6 +34,9 @@ import androidx.compose.ui.unit.dp
 import kegel_multi.composeapp.generated.resources.Res
 import kegel_multi.composeapp.generated.resources.enter
 import kegel_multi.composeapp.generated.resources.go
+import kegel_multi.composeapp.generated.resources.goal_harder_erections
+import kegel_multi.composeapp.generated.resources.goal_longer_sex
+import kegel_multi.composeapp.generated.resources.goal_stronger_orgasms
 import kegel_multi.composeapp.generated.resources.have_account
 import kegel_multi.composeapp.generated.resources.ic_main
 import kegel_multi.composeapp.generated.resources.kegel_recommender
@@ -99,21 +102,21 @@ fun Page0(onNextPage: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 WhiteBlueButton(
-                    text = "Получать более яркие оргазмы",
+                    text = stringResource(Res.string.goal_stronger_orgasms),
                     isSelected = selected == 1,
                     textSize = 16.tdp,
                     onClick = { selected = if (selected == 1) null else 1 }
                 )
 
                 WhiteBlueButton(
-                    text = "Иметь более долгий секс",
+                    text = stringResource(Res.string.goal_longer_sex),
                     isSelected = selected == 2,
                     textSize = 16.tdp,
                     onClick = { selected = if (selected == 2) null else 2 }
                 )
 
                 WhiteBlueButton(
-                    text = "Иметь более жесткие эрекции",
+                    text = stringResource(Res.string.goal_harder_erections),
                     isSelected = selected == 3,
                     textSize = 16.tdp,
                     onClick = { selected = if (selected == 3) null else 3 }
