@@ -24,10 +24,14 @@ import kegel_multi.composeapp.generated.resources.yes
 import org.jetbrains.compose.resources.stringResource
 import ui.components.WhiteBlueButton
 import utils.extensions.tdp
+import utils.extensions.toBoolean
 
 @Composable
-fun Page17(onNextPage: () -> Unit) {
-    var selected by remember { mutableStateOf<Boolean?>(null) }
+fun Page17(
+    questionIncontinence: Int?,
+    onNextPage: (result: Int) -> Unit,
+) {
+    var selected by remember { mutableStateOf(questionIncontinence?.toBoolean()) }
 
     Text(
         modifier = Modifier.fillMaxWidth(),
@@ -54,10 +58,8 @@ fun Page17(onNextPage: () -> Unit) {
             isSelected = selected == false,
             textSize = 16.tdp,
             onClick = {
-                if (selected == null) {
-                    selected = false
-                    onNextPage()
-                }
+                selected = false
+                onNextPage(0)
             }
         )
 
@@ -69,10 +71,8 @@ fun Page17(onNextPage: () -> Unit) {
             isSelected = selected == true,
             textSize = 16.tdp,
             onClick = {
-                if (selected == null) {
-                    selected = true
-                    onNextPage()
-                }
+                selected = true
+                onNextPage(1)
             }
         )
     }

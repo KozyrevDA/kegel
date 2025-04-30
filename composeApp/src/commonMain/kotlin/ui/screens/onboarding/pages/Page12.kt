@@ -35,9 +35,12 @@ import ui.components.WhiteBlueButton
 import utils.extensions.tdp
 
 @Composable
-fun Page12(onNextPage: () -> Unit) {
+fun Page12(
+    followingHabitsHave: Int?,
+    onNextPage: (result: Int) -> Unit,
+) {
     val scrollState = rememberScrollState()
-    var selected by remember { mutableStateOf<Int?>(null) }
+    var selected by remember { mutableStateOf(followingHabitsHave) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -105,7 +108,7 @@ fun Page12(onNextPage: () -> Unit) {
                 .size(320.dp, 55.dp)
                 .align(Alignment.BottomCenter),
             isActive = selected != null && selected != 1,
-            onClick = onNextPage
+            onClick = { selected?.let { onNextPage(it) } }
         )
     }
 }

@@ -29,10 +29,14 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import ui.components.WhiteBlueButton
 import utils.extensions.tdp
+import utils.extensions.toBoolean
 
 @Composable
-fun Page14(onNextPage: () -> Unit) {
-    var selected by remember { mutableStateOf<Boolean?>(null) }
+fun Page14(
+    takeAntidepressants: Int?,
+    onNextPage: (result: Int) -> Unit,
+) {
+    var selected by remember { mutableStateOf<Boolean?>(takeAntidepressants?.toBoolean()) }
 
     Text(
         modifier = Modifier.fillMaxWidth(),
@@ -59,10 +63,8 @@ fun Page14(onNextPage: () -> Unit) {
             isSelected = selected == false,
             textSize = 16.tdp,
             onClick = {
-                if (selected == null) {
-                    selected = false
-                    onNextPage()
-                }
+                selected = false
+                onNextPage(0)
             }
         )
 
@@ -74,10 +76,8 @@ fun Page14(onNextPage: () -> Unit) {
             isSelected = selected == true,
             textSize = 16.tdp,
             onClick = {
-                if (selected == null) {
-                    selected = true
-                    onNextPage()
-                }
+                selected = true
+                onNextPage(1)
             }
         )
     }

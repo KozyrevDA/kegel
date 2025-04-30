@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS onboarding(
+     uid INTEGER PRIMARY KEY NOT NULL,
+     goal INTEGER,
+     age INTEGER,
+     body_type INTEGER,
+     have_you_heard INTEGER,
+     question_erection INTEGER,
+     used_erection_pills INTEGER,
+     onb_notifications INTEGER,
+     premature_ejaculation INTEGER,
+     rate_your_sex_drive INTEGER,
+     rate_pleasure_orgasm INTEGER,
+     rate_your_sleep INTEGER,
+     following_habits_have INTEGER,
+     rate_level_stress INTEGER,
+     take_antidepressants INTEGER,
+     often_watch_porn INTEGER,
+     question_frequent_urination INTEGER,
+     question_incontinence INTEGER,
+     question_digestive_issues INTEGER,
+     question_constipation INTEGER
+);
+
+insertOnboarding:
+INSERT OR REPLACE INTO onboarding
+VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);

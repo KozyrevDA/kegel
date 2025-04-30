@@ -28,8 +28,11 @@ import ui.components.WhiteBlueButton
 import utils.extensions.tdp
 
 @Composable
-fun Page8(onNextPage: () -> Unit) {
-    var selected by remember { mutableStateOf<Int?>(null) }
+fun Page8(
+    prematureEjaculation: Int?,
+    onNextPage: (result: Int) -> Unit,
+) {
+    var selected by remember { mutableStateOf(prematureEjaculation) }
 
     Text(
         modifier = Modifier.fillMaxWidth(),
@@ -52,10 +55,8 @@ fun Page8(onNextPage: () -> Unit) {
             isSelected = selected == 1,
             textSize = 16.tdp,
             onClick = {
-                if (selected == null) {
-                    selected = 1
-                    onNextPage()
-                }
+                selected = 1
+                onNextPage(1)
             }
         )
 
@@ -64,10 +65,8 @@ fun Page8(onNextPage: () -> Unit) {
             isSelected = selected == 2,
             textSize = 16.tdp,
             onClick = {
-                if (selected == null) {
-                    selected = 2
-                    onNextPage()
-                }
+                selected = 2
+                onNextPage(2)
             }
         )
 
@@ -76,10 +75,8 @@ fun Page8(onNextPage: () -> Unit) {
             isSelected = selected == 3,
             textSize = 16.tdp,
             onClick = {
-                if (selected == null) {
-                    selected = 3
-                    onNextPage()
-                }
+                selected = 3
+                onNextPage(3)
             }
         )
 
@@ -88,10 +85,8 @@ fun Page8(onNextPage: () -> Unit) {
             isSelected = selected == 4,
             textSize = 16.tdp,
             onClick = {
-                if (selected == null) {
-                    selected = 4
-                    onNextPage()
-                }
+                selected = 4
+                onNextPage(4)
             }
         )
     }

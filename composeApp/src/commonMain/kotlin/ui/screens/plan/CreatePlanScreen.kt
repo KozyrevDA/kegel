@@ -39,7 +39,6 @@ import kegel_multi.composeapp.generated.resources.kegel_plan_creating
 import kegel_multi.composeapp.generated.resources.kegel_plan_done
 import kegel_multi.composeapp.generated.resources.kegel_plan_scheduling
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -58,21 +57,37 @@ fun CreatePlanScreen(
     navigationActions: AppNavigationActions,
     viewModel: CreatePlanViewModel = koinViewModel(),
 ) {
-    CreatePlanScreenContent()
+    CreatePlanScreenContent(
+        onNextPage = { navigationActions.navigateToSubscriptionScreen(popUpTo = true) }
+    )
 }
 
 @Composable
 private fun CreatePlanScreenContent(
+    onNextPage: () -> Unit,
     modifier: Modifier = Modifier
         .fillMaxSize()
-        .padding(top = 20.dp),
+        .padding(top = 20.dp)
+        .padding(horizontal = 16.dp),
 ) {
-    var progress by remember { mutableIntStateOf(50) }
+    var progress by remember { mutableIntStateOf(0) }
+    var delay by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
-        while (isActive) {
-            delay(1000)
-            progress = Random.nextInt(101)
+        while (progress < 100) {
+            delay = Random.nextInt(500, if (Random.nextFloat() >= .9F) 2000 else 800)
+            val randomProgress = Random.nextInt(4, 21)
+            if (progress + randomProgress < 100) {
+                progress += randomProgress
+            } else {
+                progress = 100
+            }
+            delay(delay.toLong())
+        }
+
+        if (progress >= 100) {
+            delay(2000L)
+            onNextPage()
         }
     }
 

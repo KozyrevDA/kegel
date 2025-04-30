@@ -48,8 +48,11 @@ import ui.theme.BrightBlue
 import utils.extensions.tdp
 
 @Composable
-fun Page0(onNextPage: () -> Unit) {
-    var selected by remember { mutableStateOf<Int?>(null) }
+fun Page0(
+    goal: Int?,
+    onNextPage: (result: Int) -> Unit,
+) {
+    var selected by remember { mutableStateOf(goal) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -138,7 +141,7 @@ fun Page0(onNextPage: () -> Unit) {
                     contentColor = MaterialTheme.colorScheme.background
                 ),
                 enabled = selected != null,
-                onClick = onNextPage
+                onClick = { selected?.let { onNextPage(it) } }
             ) {
                 Text(
                     text = stringResource(Res.string.go),

@@ -3,6 +3,8 @@ package ui.navigation
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -24,6 +26,7 @@ fun AppNavGraph(
     navController: NavHostController,
     navigationActions: AppNavigationActions,
     startDestination: Any,
+    onCurrentRoute: (Any) -> Unit,
 ) {
     NavHost(
         modifier = modifier,
@@ -56,7 +59,10 @@ fun AppNavGraph(
                 )
             }
         ) {
-            OnboardingScreen(navigationActions = navigationActions)
+            onCurrentRoute(AppNavDestinations.OnboardingScreenDestinations)
+            Surface(color = MaterialTheme.colorScheme.background) {
+                OnboardingScreen(navigationActions = navigationActions)
+            }
         }
 
         composable<AppNavDestinations.MapScreenDestinations>(
@@ -85,7 +91,10 @@ fun AppNavGraph(
                 )
             }
         ) {
-            MapScreen(navigationActions = navigationActions)
+            onCurrentRoute(AppNavDestinations.MapScreenDestinations)
+            Surface(color = MaterialTheme.colorScheme.background) {
+                MapScreen(navigationActions = navigationActions)
+            }
         }
 
         composable<AppNavDestinations.CreatePlanScreenDestinations>(
@@ -114,7 +123,10 @@ fun AppNavGraph(
                 )
             }
         ) {
-            CreatePlanScreen(navigationActions = navigationActions)
+            onCurrentRoute(AppNavDestinations.CreatePlanScreenDestinations)
+            Surface(color = MaterialTheme.colorScheme.background) {
+                CreatePlanScreen(navigationActions = navigationActions)
+            }
         }
 
         composable<AppNavDestinations.SubscriptionScreenDestinations>(
@@ -143,7 +155,10 @@ fun AppNavGraph(
                 )
             }
         ) {
-            SubscriptionScreen(navigationActions = navigationActions)
+            onCurrentRoute(AppNavDestinations.SubscriptionScreenDestinations)
+            Surface(color = MaterialTheme.colorScheme.background) {
+                SubscriptionScreen(navigationActions = navigationActions)
+            }
         }
 
         composable<AppNavDestinations.TrainingScreenDestinations>(
@@ -172,7 +187,10 @@ fun AppNavGraph(
                 )
             }
         ) {
-            TrainingScreen(navigationActions = navigationActions)
+            onCurrentRoute(AppNavDestinations.TrainingScreenDestinations)
+            Surface(color = MaterialTheme.colorScheme.background) {
+                TrainingScreen(navigationActions = navigationActions)
+            }
         }
     }
 }

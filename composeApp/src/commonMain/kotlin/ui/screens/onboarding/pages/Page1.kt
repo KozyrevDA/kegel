@@ -27,8 +27,11 @@ import ui.components.WhiteBlueButton
 import utils.extensions.tdp
 
 @Composable
-fun Page1(onNextPage: () -> Unit) {
-    var selected by remember { mutableStateOf<Int?>(null) }
+fun Page1(
+    age: Int?,
+    onNextPage: (result: Int) -> Unit,
+) {
+    var selected by remember { mutableStateOf(age) }
 
     Text(
         modifier = Modifier.fillMaxWidth(),
@@ -50,10 +53,8 @@ fun Page1(onNextPage: () -> Unit) {
             text = stringResource(Res.string.age_range_18_30),
             isSelected = selected == 1,
             onClick = {
-                if (selected == null) {
-                    selected = 1
-                    onNextPage()
-                }
+                selected = 1
+                onNextPage(1)
             }
         )
 
@@ -61,10 +62,8 @@ fun Page1(onNextPage: () -> Unit) {
             text = stringResource(Res.string.age_range_31_55),
             isSelected = selected == 2,
             onClick = {
-                if (selected == null) {
-                    selected = 2
-                    onNextPage()
-                }
+                selected = 2
+                onNextPage(2)
             }
         )
 
@@ -72,10 +71,8 @@ fun Page1(onNextPage: () -> Unit) {
             text = stringResource(Res.string.age_range_over_55),
             isSelected = selected == 3,
             onClick = {
-                if (selected == null) {
-                    selected = 3
-                    onNextPage()
-                }
+                selected = 3
+                onNextPage(3)
             }
         )
     }

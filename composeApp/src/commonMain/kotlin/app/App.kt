@@ -8,10 +8,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.navigation.NavHostController
@@ -33,7 +36,17 @@ fun App() {
         val routeBottom: MutableState<Any> = remember {
             mutableStateOf(AppNavDestinations.OnboardingScreenDestinations)
         }
+        var showBottomBar by remember { mutableStateOf(false) }
         val heightBottomBarInPx = remember { mutableIntStateOf(0) }
+        val currentRoute = remember { mutableStateOf(routeBottom.value) }
+
+        LaunchedEffect(currentRoute.value) {
+            when (currentRoute.value) {
+                AppNavDestinations.OnboardingScreenDestinations -> showBottomBar = false
+                AppNavDestinations.CreatePlanScreenDestinations -> showBottomBar = false
+                else -> true
+            }
+        }
 
         KegelTheme {
             Surface(color = MaterialTheme.colorScheme.background) {
@@ -42,6 +55,8 @@ fun App() {
                     navController = navController,
                     navigationActions = navigationActions,
                     heightBottomBarInPx = heightBottomBarInPx,
+                    currentRoute = currentRoute,
+                    showBottomBar = showBottomBar
                 )
             }
         }
@@ -54,6 +69,8 @@ private fun AppContent(
     navigationActions: AppNavigationActions,
     navController: NavHostController,
     heightBottomBarInPx: MutableState<Int>,
+    currentRoute: MutableState<Any>,
+    showBottomBar: Boolean,
 ) {
     val initialRoute = remember { routeBottom.value }
 
@@ -66,6 +83,8 @@ private fun AppContent(
                 } else this
             },
         bottomBar = {
+            if (!showBottomBar) return@Scaffold
+
             KegelBottomBar(
                 routeBottom = routeBottom.value,
                 onHeightBottomBarInPx = { px ->
@@ -91,7 +110,8 @@ private fun AppContent(
             ),
             navController = navController,
             navigationActions = navigationActions,
-            startDestination = initialRoute
+            startDestination = initialRoute,
+            onCurrentRoute = { currentRoute.value = it },
         )
     }
 }

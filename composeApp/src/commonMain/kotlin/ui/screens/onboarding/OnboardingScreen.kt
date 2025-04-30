@@ -19,11 +19,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,11 +29,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import data.model.OnboardingData
 import kegel_multi.composeapp.generated.resources.Res
 import kegel_multi.composeapp.generated.resources.ic_back_arrow
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.vectorResource
+import org.koin.compose.viewmodel.koinViewModel
 import ui.navigation.AppNavigationActions
 import ui.screens.onboarding.pages.Page0
 import ui.screens.onboarding.pages.Page1
@@ -62,25 +63,36 @@ import ui.theme.PurpleAccent
 import utils.extensions.tdp
 
 @Composable
-fun OnboardingScreen(navigationActions: AppNavigationActions) {
+fun OnboardingScreen(
+    navigationActions: AppNavigationActions,
+    viewModel: OnboardingViewModel = koinViewModel(),
+) {
     val coroutineScope = rememberCoroutineScope()
-    val maxPages = 19
-    var currentPage by remember { mutableStateOf(0) }
+    val onboardingDataState by viewModel.onboardingData.collectAsState(Dispatchers.Main)
 
-    LaunchedEffect(currentPage) {
-        if (currentPage >= 20) {
+    LaunchedEffect(onboardingDataState.currentPage) {
+        if (onboardingDataState.currentPage >= 20) {
             navigationActions.navigateToCreatePlanScreen(popUpTo = true)
         }
     }
 
     OnboardingScreenContent(
-        currentPage = currentPage,
-        maxPages = maxPages,
-        onPrevPage = { currentPage-- },
+        currentPage = if (onboardingDataState.currentPage < 20) {
+            onboardingDataState.currentPage
+        } else {
+            onboardingDataState.maxPages
+        },
+        maxPages = onboardingDataState.maxPages,
+        onboardingData = onboardingDataState,
+        onPrevPage = {
+            viewModel.updateOnboardingData(
+                onboardingDataState.copy(currentPage = onboardingDataState.currentPage - 1)
+            )
+        },
         onNextPage = {
             coroutineScope.launch {
                 delay(500L)
-                currentPage++
+                viewModel.updateOnboardingData(it.copy(currentPage = it.currentPage + 1))
             }
         }
     )
@@ -90,8 +102,9 @@ fun OnboardingScreen(navigationActions: AppNavigationActions) {
 private fun OnboardingScreenContent(
     currentPage: Int,
     maxPages: Int,
+    onboardingData: OnboardingData,
     onPrevPage: () -> Unit,
-    onNextPage: () -> Unit,
+    onNextPage: (OnboardingData) -> Unit,
     modifier: Modifier = Modifier.fillMaxSize(),
 ) {
     Column(
@@ -133,26 +146,98 @@ private fun OnboardingScreenContent(
         }
 
         when (currentPage) {
-            0 -> Page0(onNextPage = onNextPage)
-            1 -> Page1(onNextPage = onNextPage)
-            2 -> Page2(onNextPage = onNextPage)
-            3 -> Page3(onNextPage = onNextPage)
-            4 -> Page4(onNextPage = onNextPage)
-            5 -> Page5(onNextPage = onNextPage)
-            6 -> Page6(onNextPage = onNextPage)
-            7 -> Page7(onNextPage = onNextPage)
-            8 -> Page8(onNextPage = onNextPage)
-            9 -> Page9(onNextPage = onNextPage)
-            10 -> Page10(onNextPage = onNextPage)
-            11 -> Page11(onNextPage = onNextPage)
-            12 -> Page12(onNextPage = onNextPage)
-            13 -> Page13(onNextPage = onNextPage)
-            14 -> Page14(onNextPage = onNextPage)
-            15 -> Page15(onNextPage = onNextPage)
-            16 -> Page16(onNextPage = onNextPage)
-            17 -> Page17(onNextPage = onNextPage)
-            18 -> Page18(onNextPage = onNextPage)
-            19 -> Page19(onNextPage = onNextPage)
+            0 -> Page0(
+                goal = onboardingData.goal,
+                onNextPage = { onNextPage(onboardingData.copy(goal = it)) }
+            )
+
+            1 -> Page1(
+                age = onboardingData.age,
+                onNextPage = { onNextPage(onboardingData.copy(age = it)) }
+            )
+
+            2 -> Page2(
+                bodyType = onboardingData.bodyType,
+                onNextPage = { onNextPage(onboardingData.copy(bodyType = it)) }
+            )
+
+            3 -> Page3(onNextPage = { onNextPage(onboardingData) })
+
+            4 -> Page4(
+                haveYouHeard = onboardingData.haveYouHeard,
+                onNextPage = { onNextPage(onboardingData.copy(haveYouHeard = it)) }
+            )
+
+            5 -> Page5(
+                questionErection = onboardingData.questionErection,
+                onNextPage = { onNextPage(onboardingData.copy(questionErection = it)) }
+            )
+
+            6 -> Page6(
+                usedErectionPills = onboardingData.usedErectionPills,
+                onNextPage = { onNextPage(onboardingData.copy(usedErectionPills = it)) }
+            )
+
+            7 -> Page7(onNextPage = { onNextPage(onboardingData.copy(onbNotifications = it)) })
+
+            8 -> Page8(
+                prematureEjaculation = onboardingData.prematureEjaculation,
+                onNextPage = { onNextPage(onboardingData.copy(prematureEjaculation = it)) }
+            )
+
+            9 -> Page9(
+                rateYourSexDrive = onboardingData.rateYourSexDrive,
+                onNextPage = { onNextPage(onboardingData.copy(rateYourSexDrive = it)) }
+            )
+
+            10 -> Page10(
+                ratePleasureOrgasm = onboardingData.ratePleasureOrgasm,
+                onNextPage = { onNextPage(onboardingData.copy(ratePleasureOrgasm = it)) }
+            )
+
+            11 -> Page11(
+                rateYourSleep = onboardingData.rateYourSleep,
+                onNextPage = { onNextPage(onboardingData.copy(rateYourSleep = it)) }
+            )
+
+            12 -> Page12(
+                followingHabitsHave = onboardingData.followingHabitsHave,
+                onNextPage = { onNextPage(onboardingData.copy(followingHabitsHave = it)) })
+
+            13 -> Page13(
+                rateLevelStress = onboardingData.rateLevelStress,
+                onNextPage = { onNextPage(onboardingData.copy(rateLevelStress = it)) }
+            )
+
+            14 -> Page14(
+                takeAntidepressants = onboardingData.takeAntidepressants,
+                onNextPage = { onNextPage(onboardingData.copy(takeAntidepressants = it)) }
+            )
+
+            15 -> Page15(
+                oftenWatchPorn = onboardingData.oftenWatchPorn,
+                onNextPage = { onNextPage(onboardingData.copy(oftenWatchPorn = it)) }
+            )
+
+            16 -> Page16(
+                questionFrequentUrination = onboardingData.questionFrequentUrination,
+                onNextPage = { onNextPage(onboardingData.copy(questionFrequentUrination = it)) }
+            )
+
+            17 -> Page17(
+                questionIncontinence = onboardingData.questionIncontinence,
+                onNextPage = { onNextPage(onboardingData.copy(questionIncontinence = it)) }
+            )
+
+            18 -> Page18(
+                questionDigestiveIssues = onboardingData.questionDigestiveIssues,
+                onNextPage = { onNextPage(onboardingData.copy(questionDigestiveIssues = it)) }
+            )
+
+            19 -> Page19(
+                questionConstipation = onboardingData.questionConstipation,
+                onNextPage = { onNextPage(onboardingData.copy(questionConstipation = it)) }
+            )
         }
     }
 }

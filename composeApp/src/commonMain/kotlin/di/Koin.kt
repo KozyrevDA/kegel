@@ -1,11 +1,14 @@
 package di
 
+import data.local.Database
 import data.prefs.SharedPrefs
 import data.repository.AppRepository
+import getDatabaseDriverFactory
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
 import ui.screens.map.MapViewModel
+import ui.screens.onboarding.OnboardingViewModel
 import ui.screens.plan.CreatePlanViewModel
 import ui.screens.subscription.SubscriptionViewModel
 import ui.screens.training.TrainingViewModel
@@ -17,8 +20,10 @@ object Koin {
 
     private fun appModule() = module {
         single { SharedPrefs() }
-        single { AppRepository(get()) }
+        single { Database(getDatabaseDriverFactory()) }
+        single { AppRepository(get(), get()) }
 
+        viewModel { OnboardingViewModel(get()) }
         viewModel { MapViewModel() }
         viewModel { CreatePlanViewModel() }
         viewModel { SubscriptionViewModel() }

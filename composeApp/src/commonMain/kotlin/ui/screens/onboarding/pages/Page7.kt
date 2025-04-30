@@ -30,7 +30,7 @@ import ui.theme.BrightBlue
 import utils.extensions.tdp
 
 @Composable
-fun Page7(onNextPage: () -> Unit) {
+fun Page7(onNextPage: (result: Int) -> Unit) {
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -73,7 +73,7 @@ fun Page7(onNextPage: () -> Unit) {
                     containerColor = BrightBlue,
                     contentColor = MaterialTheme.colorScheme.background
                 ),
-                onClick = onNextPage
+                onClick = { onNextPage(1) }
             ) {
                 Text(
                     text = stringResource(Res.string.turn_on_notifications),
@@ -88,7 +88,7 @@ fun Page7(onNextPage: () -> Unit) {
                     containerColor = Color.Transparent,
                     contentColor = Color.Black
                 ),
-                onClick = onNextPage
+                onClick = { onNextPage(0) }
             ) {
                 Text(
                     text = stringResource(Res.string.later),
