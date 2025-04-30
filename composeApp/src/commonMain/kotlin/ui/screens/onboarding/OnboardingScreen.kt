@@ -1,5 +1,6 @@
 package ui.screens.onboarding
 
+import BackHandlerNavigation
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -73,6 +74,16 @@ fun OnboardingScreen(
     LaunchedEffect(onboardingDataState.currentPage) {
         if (onboardingDataState.currentPage >= 20) {
             navigationActions.navigateToCreatePlanScreen(popUpTo = true)
+        }
+    }
+
+    BackHandlerNavigation {
+        if (onboardingDataState.currentPage == 0) {
+            navigationActions.back()
+        } else {
+            viewModel.updateOnboardingData(
+                onboardingDataState.copy(currentPage = onboardingDataState.currentPage - 1)
+            )
         }
     }
 
