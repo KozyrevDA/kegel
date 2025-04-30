@@ -1,6 +1,8 @@
 package ui.screens.onboarding
 
 import BackHandlerNavigation
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -260,6 +262,11 @@ private fun ProgressBar(
     modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
     val shape = RoundedCornerShape(50)
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = tween(durationMillis = 600),
+        label = "top_progress_animation"
+    )
 
     Box(modifier = modifier.height(8.dp)) {
         Box(
@@ -283,7 +290,7 @@ private fun ProgressBar(
         )
         Box(
             modifier = Modifier
-                .fillMaxWidth(progress)
+                .fillMaxWidth(animatedProgress)
                 .fillMaxHeight()
                 .clip(shape)
                 .background(Brush.verticalGradient(listOf(PurpleAccent, DeepIndigo)))

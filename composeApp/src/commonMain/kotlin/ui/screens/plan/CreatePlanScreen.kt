@@ -79,10 +79,10 @@ private fun CreatePlanScreenContent(
             val randomProgress = Random.nextInt(4, 21)
             if (progress + randomProgress < 100) {
                 progress += randomProgress
+                delay(delay.toLong())
             } else {
                 progress = 100
             }
-            delay(delay.toLong())
         }
 
         if (progress >= 100) {
@@ -113,9 +113,11 @@ private fun CreatePlanScreenContent(
             val animatedProgress = remember { Animatable(0F) }
 
             LaunchedEffect(progress) {
+                val durationMillis = if (progress < 100) 800 else 0
+
                 animatedProgress.animateTo(
                     targetValue = progress / 100F,
-                    animationSpec = tween(durationMillis = 800)
+                    animationSpec = tween(durationMillis = durationMillis)
                 )
             }
 

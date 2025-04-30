@@ -41,9 +41,9 @@ fun App() {
         val currentRoute = remember { mutableStateOf(routeBottom.value) }
 
         LaunchedEffect(currentRoute.value) {
-            when (currentRoute.value) {
-                AppNavDestinations.OnboardingScreenDestinations -> showBottomBar = false
-                AppNavDestinations.CreatePlanScreenDestinations -> showBottomBar = false
+            showBottomBar = when (currentRoute.value) {
+                AppNavDestinations.OnboardingScreenDestinations -> false
+                AppNavDestinations.CreatePlanScreenDestinations -> false
                 else -> true
             }
         }

@@ -115,12 +115,16 @@ fun SubscriptionScreen(
 ) {
     val reviews = generateReviews()
 
-    SubscriptionScreenContent(reviews = reviews)
+    SubscriptionScreenContent(
+        reviews = reviews,
+        onClickContinue = { navigationActions.navigateToMapScreen(popUpTo = true) }
+    )
 }
 
 @Composable
 private fun SubscriptionScreenContent(
     reviews: List<ReviewUser>,
+    onClickContinue: () -> Unit,
     modifier: Modifier = Modifier.fillMaxSize(),
 ) {
     val scrollState = rememberScrollState()
@@ -200,7 +204,7 @@ private fun SubscriptionScreenContent(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        PlansButtonsPanel()
+        PlansButtonsPanel(onClickContinue = onClickContinue)
 
         Spacer(modifier = Modifier.height(30.dp))
 
@@ -341,7 +345,7 @@ private fun SubscriptionScreenContent(
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        PlansButtonsPanel()
+        PlansButtonsPanel(onClickContinue = onClickContinue)
 
         Spacer(modifier = Modifier.height(30.dp))
     }
@@ -349,6 +353,7 @@ private fun SubscriptionScreenContent(
 
 @Composable
 private fun PlansButtonsPanel(
+    onClickContinue: () -> Unit,
     modifier: Modifier = Modifier
         .fillMaxWidth()
         .padding(horizontal = 30.dp),
@@ -379,7 +384,7 @@ private fun PlansButtonsPanel(
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        ContinueButton()
+        ContinueButton(onClick = onClickContinue)
     }
 }
 
