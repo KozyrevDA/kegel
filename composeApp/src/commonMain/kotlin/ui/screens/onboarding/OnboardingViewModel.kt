@@ -7,10 +7,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 class OnboardingViewModel(private val appRepository: AppRepository) : ViewModel() {
-    private val _onboardingDataData = MutableStateFlow(OnboardingData())
+    private val _onboardingDataData = MutableStateFlow(appRepository.getOnboardingData())
     val onboardingData = _onboardingDataData.asStateFlow()
 
     fun updateOnboardingData(onboardingData: OnboardingData) {
         _onboardingDataData.value = onboardingData
+    }
+
+    fun saveOnboardingData() {
+        appRepository.saveOnboardingResult(_onboardingDataData.value)
     }
 }

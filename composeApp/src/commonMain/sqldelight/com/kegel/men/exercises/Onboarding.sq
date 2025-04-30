@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS onboarding(
      question_constipation INTEGER
 );
 
-insertOnboarding:
+insertOnboardingData:
 INSERT OR REPLACE INTO onboarding
 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);
+
+getOnboardingData:
+SELECT * FROM onboarding WHERE uid = 0;

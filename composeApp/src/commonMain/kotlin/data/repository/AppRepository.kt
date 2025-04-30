@@ -1,6 +1,7 @@
 package data.repository
 
 import data.local.Database
+import data.local.entity.toModel
 import data.model.OnboardingData
 import data.model.toEntity
 import data.prefs.SharedPrefs
@@ -11,5 +12,9 @@ class AppRepository(
 ) {
     fun saveOnboardingResult(onboardingData: OnboardingData) {
         database.insert(onboardingData.toEntity())
+    }
+
+    fun getOnboardingData(): OnboardingData {
+        return database.getOnboardingData()?.toModel() ?: OnboardingData()
     }
 }

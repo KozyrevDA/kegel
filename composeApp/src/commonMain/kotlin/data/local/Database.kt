@@ -9,7 +9,7 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
     private val onboardingQueries = database.onboardingQueries
 
     fun insert(onboardingDataEntity: OnboardingDataEntity) {
-        onboardingQueries.insertOnboarding(
+        onboardingQueries.insertOnboardingData(
             uid = onboardingDataEntity.uid.toLong(),
             goal = onboardingDataEntity.goal?.toLong(),
             age = onboardingDataEntity.age?.toLong(),
@@ -30,6 +30,56 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
             question_incontinence = onboardingDataEntity.questionIncontinence?.toLong(),
             question_digestive_issues = onboardingDataEntity.questionDigestiveIssues?.toLong(),
             question_constipation = onboardingDataEntity.questionConstipation?.toLong()
+        )
+    }
+
+    fun getOnboardingData(): OnboardingDataEntity? {
+        return onboardingQueries.getOnboardingData(::mapOnboardingDataEntity).executeAsOneOrNull()
+    }
+
+    private fun mapOnboardingDataEntity(
+        uid: Long,
+        goal: Long?,
+        age: Long?,
+        bodyType: Long?,
+        haveYouHeard: Long?,
+        questionErection: Long?,
+        usedErectionPills: Long?,
+        onbNotifications: Long?,
+        prematureEjaculation: Long?,
+        rateYourSexDrive: Long?,
+        ratePleasureOrgasm: Long?,
+        rateYourSleep: Long?,
+        followingHabitsHave: Long?,
+        rateLevelStress: Long?,
+        takeAntidepressants: Long?,
+        oftenWatchPorn: Long?,
+        questionFrequentUrination: Long?,
+        questionIncontinence: Long?,
+        questionDigestiveIssues: Long?,
+        questionConstipation: Long?,
+    ): OnboardingDataEntity {
+        return OnboardingDataEntity(
+            uid = uid.toInt(),
+            goal = goal?.toInt(),
+            age = age?.toInt(),
+            bodyType = bodyType?.toInt(),
+            haveYouHeard = haveYouHeard?.toInt(),
+            questionErection = questionErection?.toInt(),
+            usedErectionPills = usedErectionPills?.toInt(),
+            onbNotifications = onbNotifications?.toInt(),
+            prematureEjaculation = prematureEjaculation?.toInt(),
+            rateYourSexDrive = rateYourSexDrive?.toInt(),
+            ratePleasureOrgasm = ratePleasureOrgasm?.toInt(),
+            rateYourSleep = rateYourSleep?.toInt(),
+            followingHabitsHave = followingHabitsHave?.toInt(),
+            rateLevelStress = rateLevelStress?.toInt(),
+            takeAntidepressants = takeAntidepressants?.toInt(),
+            oftenWatchPorn = oftenWatchPorn?.toInt(),
+            questionFrequentUrination = questionFrequentUrination?.toInt(),
+            questionIncontinence = questionIncontinence?.toInt(),
+            questionDigestiveIssues = questionDigestiveIssues?.toInt(),
+            questionConstipation = questionConstipation?.toInt()
         )
     }
 }

@@ -73,6 +73,7 @@ fun OnboardingScreen(
 
     LaunchedEffect(onboardingDataState.currentPage) {
         if (onboardingDataState.currentPage >= 20) {
+            viewModel.saveOnboardingData()
             navigationActions.navigateToCreatePlanScreen(popUpTo = true)
         }
     }
