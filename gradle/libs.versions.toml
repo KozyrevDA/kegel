@@ -15,6 +15,7 @@ kotlinxSerializationJson = "1.7.3"
 sqldelightVersion = "2.0.1"
 okio = "3.9.0"
 compottie = "1.1.2"
+rustore-billingclient = "8.0.0"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activityCompose" }
@@ -33,6 +34,7 @@ sqldelight-coroutines-extensions = { module = "app.cash.sqldelight:coroutines-ex
 sqldelight-native-driver = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelightVersion" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 compottie = { module = "io.github.alexzhirkevich:compottie", version.ref = "compottie" }
+rustore-billing-android = { module = "ru.rustore.sdk:billingclient", version.ref = "rustore-billingclient" }
 
 [bundles]
 koin = ["koin-core", "koin-compose", "koin-compose-viewmodel", "koin-compose-viewmodel-navigation"]

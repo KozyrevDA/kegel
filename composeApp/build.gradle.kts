@@ -37,6 +37,9 @@ kotlin {
             implementation(libs.koin.android)
 
             implementation(libs.sqldelight.android.driver)
+
+            //RuStore Billing
+            implementation(libs.rustore.billing.android)
         }
         commonMain.dependencies {
             implementation(compose.runtime)

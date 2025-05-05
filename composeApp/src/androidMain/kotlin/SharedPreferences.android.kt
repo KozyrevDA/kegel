@@ -18,6 +18,7 @@ private const val PATH_PHOTOS = "photos"
 private const val TYPE_PHOTOS = "png"
 private const val NOTIFICATION_CHANNELS_EXIST = "notification_channels_exist"
 private const val FIRST_CHECK_AUTOSTART = "first_check_autostart"
+private const val FORCED_CHECK = "forced_check"
 
 class AndroidSharedPreferences(private val appContext: Context) : SharedPreferences {
     override fun putInt(key: String, value: Int) {
@@ -106,6 +107,14 @@ class AndroidSharedPreferences(private val appContext: Context) : SharedPreferen
 
     fun getFirstCheckAutostart(): Boolean {
         return getSP().getBoolean(FIRST_CHECK_AUTOSTART, false)
+    }
+
+    fun putForcedCheck(value: Boolean) {
+        getSP().edit().putBoolean(FORCED_CHECK, value).apply()
+    }
+
+    fun getForcedCheck(): Boolean {
+        return getSP().getBoolean(FORCED_CHECK, false)
     }
 
     private fun getSP() = appContext.getSharedPreferences(SHARED_PREFS_NAME, MODE_PRIVATE)
