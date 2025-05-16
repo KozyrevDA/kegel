@@ -40,6 +40,9 @@ kotlin {
 
             //RuStore Billing
             implementation(libs.rustore.billing.android)
+
+            //RuStore Review
+            implementation(libs.rustore.review.android)
         }
         commonMain.dependencies {
             implementation(compose.runtime)

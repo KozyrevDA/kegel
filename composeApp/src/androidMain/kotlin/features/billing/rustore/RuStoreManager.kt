@@ -6,6 +6,7 @@ import PURCHASE_SUB_MONTH_ID_RU_STORE
 import PURCHASE_SUB_YEAR_ID_RU_STORE
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.util.Log
 import ru.rustore.sdk.billingclient.RuStoreBillingClientFactory
 import ru.rustore.sdk.billingclient.model.product.Product
@@ -13,6 +14,7 @@ import ru.rustore.sdk.billingclient.model.purchase.PaymentResult
 import ru.rustore.sdk.billingclient.model.purchase.Purchase
 import ru.rustore.sdk.billingclient.model.purchase.PurchaseState
 import ru.rustore.sdk.core.util.RuStoreUtils
+import ru.rustore.sdk.review.RuStoreReviewManagerFactory
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
@@ -29,6 +31,7 @@ class RuStoreManager(
         consoleApplicationId = RU_STORE_APP_ID,
         deeplinkScheme = RU_STORE_SCHEME
     )
+    private val reviewManager = RuStoreReviewManagerFactory.create(appContext)
 
     fun onNewIntent(intent: Intent?) = billingClient.onNewIntent(intent)
 
@@ -145,6 +148,55 @@ class RuStoreManager(
                     continuation.resume(false)
                 }
         }
+    }
+
+    fun isInstalledFromRuStore(): Boolean = with(appContext) {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val installSourceInfo = packageManager.getInstallSourceInfo(packageName)
+            installSourceInfo.installingPackageName == "ru.vk.store"
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getInstallerPackageName(packageName) == "ru.vk.store"
+        }
+    }
+
+    fun launchReview(
+        handleReviewSuccessRuStore: () -> Unit,
+        handleFailureSuccessRuStore: () -> Unit,
+    ) {
+        reviewManager.requestReviewFlow()
+            .addOnSuccessListener { reviewInfo ->
+                Log.d(
+                    TAG,
+                    "launchReview(), " +
+                            "requestReviewFlow addOnSuccessListener: reviewInfo received"
+                )
+                reviewManager.launchReviewFlow(reviewInfo)
+                    .addOnSuccessListener {
+                        Log.d(
+                            TAG,
+                            "launchReview(), " +
+                                    "launchReviewFlow addOnSuccessListener: review received"
+                        )
+                        handleReviewSuccessRuStore()
+                    }
+                    .addOnFailureListener { throwable ->
+                        Log.d(
+                            TAG,
+                            "launchReview(), " +
+                                    "launchReviewFlow addOnFailureListener: ${throwable.cause}"
+                        )
+                        handleFailureSuccessRuStore()
+                    }
+            }
+            .addOnFailureListener { throwable ->
+                Log.d(
+                    TAG,
+                    "launchReview(), " +
+                            "requestReviewFlow addOnFailureListener: ${throwable.cause}"
+                )
+                handleFailureSuccessRuStore()
+            }
     }
 
     private fun checkPurchasesAvailability(

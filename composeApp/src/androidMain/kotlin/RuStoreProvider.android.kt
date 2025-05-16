@@ -7,6 +7,20 @@ class AndroidRuStoreProvider(private val ruStoreManager: RuStoreManager) : RuSto
     override suspend fun initStoreProductRuStore(): List<ProductRuStore> {
         return ruStoreManager.initStoreProductRuStore().map { it.toMulti() }
     }
+
+    override fun isInstalledFromRuStore(): Boolean {
+        return ruStoreManager.isInstalledFromRuStore()
+    }
+
+    override fun launchReview(
+        handleReviewSuccessRuStore: () -> Unit,
+        handleFailureSuccessRuStore: () -> Unit,
+    ) {
+        ruStoreManager.launchReview(
+            handleReviewSuccessRuStore = handleReviewSuccessRuStore,
+            handleFailureSuccessRuStore = handleFailureSuccessRuStore
+        )
+    }
 }
 
 actual fun getRuStoreProvider(): RuStoreProvider? =

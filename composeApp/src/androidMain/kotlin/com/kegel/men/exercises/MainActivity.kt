@@ -1,7 +1,6 @@
 package com.kegel.men.exercises
 
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,15 +25,5 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         ruStoreManager.onNewIntent(intent)
-    }
-
-    private fun isInstalledFromRuStore(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val installSourceInfo = packageManager.getInstallSourceInfo(packageName)
-            installSourceInfo.installingPackageName == "ru.vk.store"
-        } else {
-            @Suppress("DEPRECATION")
-            packageManager.getInstallerPackageName(packageName) == "ru.vk.store"
-        }
     }
 }
