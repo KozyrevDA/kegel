@@ -37,6 +37,15 @@ class IOSSharedPreferences : SharedPreferences {
         return NSUserDefaults.standardUserDefaults.boolForKey(key)
     }
 
+    override fun getBool(key: String, defValue: Boolean): Boolean {
+        val defaults = NSUserDefaults.standardUserDefaults
+        return if (defaults.objectForKey(key) != null) {
+            defaults.boolForKey(key)
+        } else {
+            defValue
+        }
+    }
+
     override fun savePhoto(bitmap: ImageBitmap?, name: String): Boolean {
         return try {
             val directory = FileSystem.SYSTEM_TEMPORARY_DIRECTORY.div(PATH_IMAGES).div(PATH_PHOTOS)

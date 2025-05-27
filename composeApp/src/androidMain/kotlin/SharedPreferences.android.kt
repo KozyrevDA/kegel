@@ -45,6 +45,10 @@ class AndroidSharedPreferences(private val appContext: Context) : SharedPreferen
         return getSP().getBoolean(key, false)
     }
 
+    override fun getBool(key: String, defValue: Boolean): Boolean {
+        return getSP().getBoolean(key, defValue)
+    }
+
     override fun savePhoto(bitmap: ImageBitmap?, name: String): Boolean {
         return try {
             val photosDir = File(appContext.filesDir, "$PATH_IMAGES/$PATH_PHOTOS")

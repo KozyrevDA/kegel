@@ -8,6 +8,7 @@ interface SharedPreferences {
     fun getString(key: String): String?
     fun putBool(key: String, value: Boolean)
     fun getBool(key: String): Boolean
+    fun getBool(key: String, defValue: Boolean): Boolean
     fun savePhoto(bitmap: ImageBitmap?, name: String): Boolean
     fun getPhoto(name: String): Flow<ImageBitmap?>
 }

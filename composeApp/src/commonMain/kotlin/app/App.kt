@@ -19,9 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import data.prefs.SharedPrefs
 import di.Koin.koinConfiguration
 import getPlatform
 import org.koin.compose.KoinContext
+import org.koin.compose.koinInject
 import ui.components.KegelBottomBar
 import ui.navigation.AppNavDestinations
 import ui.navigation.AppNavGraph
@@ -31,11 +33,10 @@ import ui.theme.KegelTheme
 @Composable
 fun App() {
     KoinContext(context = koinConfiguration()) {
+        val sharedPrefs: SharedPrefs = koinInject()
         val navController = rememberNavController()
         val navigationActions = remember(navController) { AppNavigationActions(navController) }
-        val routeBottom: MutableState<Any> = remember {
-            mutableStateOf(AppNavDestinations.OnboardingScreenDestinations)
-        }
+        val routeBottom: MutableState<Any> = remember { mutableStateOf(initRoute(sharedPrefs)) }
         var showBottomBar by remember { mutableStateOf(false) }
         val heightBottomBarInPx = remember { mutableIntStateOf(0) }
         val currentRoute = remember { mutableStateOf(routeBottom.value) }
@@ -113,5 +114,13 @@ private fun AppContent(
             startDestination = initialRoute,
             onCurrentRoute = { currentRoute.value = it },
         )
+    }
+}
+
+private fun initRoute(sharedPrefs: SharedPrefs): Any {
+    return if (sharedPrefs.isFirstLaunchApp()) {
+        AppNavDestinations.OnboardingScreenDestinations
+    } else {
+        AppNavDestinations.MapScreenDestinations
     }
 }

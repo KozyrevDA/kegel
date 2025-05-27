@@ -17,4 +17,12 @@ class AppRepository(
     fun getOnboardingData(): OnboardingData {
         return database.getOnboardingData()?.toModel() ?: OnboardingData()
     }
+
+    fun putFirstLaunchApp(value: Boolean) {
+        sharedPrefs.putFirstLaunchApp(value)
+    }
+
+    fun isFirstLaunchApp(): Boolean {
+        return sharedPrefs.isFirstLaunchApp()
+    }
 }

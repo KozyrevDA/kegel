@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,18 +40,23 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kegel_multi.composeapp.generated.resources.Res
 import kegel_multi.composeapp.generated.resources.completed
+import kegel_multi.composeapp.generated.resources.exercise_time
 import kegel_multi.composeapp.generated.resources.ic_back_bottom
 import kegel_multi.composeapp.generated.resources.ic_back_top
 import kegel_multi.composeapp.generated.resources.ic_next
 import kegel_multi.composeapp.generated.resources.ic_pause
+import kegel_multi.composeapp.generated.resources.repetitions
 import kegel_multi.composeapp.generated.resources.seconds_30
 import kegel_multi.composeapp.generated.resources.start
 import kegel_multi.composeapp.generated.resources.stop
 import kegel_multi.composeapp.generated.resources.time_remaining
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -65,6 +71,7 @@ import ui.theme.MediumLavender
 import ui.theme.NeonGreen
 import ui.theme.SoftLavender
 import utils.extensions.tdp
+import utils.text.ResponsiveText
 import kotlin.random.Random
 
 @Composable
@@ -72,12 +79,20 @@ fun TrainingScreen(
     navigationActions: AppNavigationActions,
     viewModel: TrainingViewModel = koinViewModel(),
 ) {
-    TrainingScreenContent(lottie = "leofit_1")
+    TrainingScreenContent(
+        trainingName = "Упражнение 1: Сжатие и удержание",
+        time = stringResource(Res.string.seconds_30),
+        repeats = "0/3",
+        lottie = "keg_v1"
+    )
 }
 
 @OptIn(ExperimentalResourceApi::class)
 @Composable
 private fun TrainingScreenContent(
+    trainingName: String,
+    time: String,
+    repeats: String,
     lottie: String?,
     modifier: Modifier = Modifier.fillMaxSize(),
 ) {
@@ -88,16 +103,27 @@ private fun TrainingScreenContent(
         val scrollState = rememberScrollState()
         val density = LocalDensity.current
         val maxHeight = maxHeight
-        var spacedBy by remember { mutableStateOf(0.dp) }
+        var spacedBy by remember { mutableStateOf(maxHeight * .05F) }
         var paddingTop by remember { mutableStateOf(0.dp) }
         var bytesLottie by remember { mutableStateOf(ByteArray(0)) }
+        var titleTextSize by remember { mutableStateOf(0.sp) }
+        var plugVisibility by remember { mutableStateOf(true) }
 
         LaunchedEffect(scrollState.maxValue) {
-            spacedBy = if (scrollState.maxValue > 0) 0.dp else maxHeight * .05F
+            spacedBy = if (scrollState.maxValue > 0) {
+                spacedBy * .84F
+            } else {
+                spacedBy
+            }
         }
 
         LaunchedEffect(Unit) {
             lottie?.let { bytesLottie = Res.readBytes("files/$it.json") }
+        }
+
+        LaunchedEffect(Unit) {
+            delay(900)
+            plugVisibility = false
         }
 
         Image(
@@ -130,19 +156,41 @@ private fun TrainingScreenContent(
         ) {
             TopProgress(progress = Random.nextInt(101))
 
-            Text(
-                text = stringResource(Res.string.seconds_30),
-                fontSize = (maxHeight * .05F).value.toDouble().tdp,
-                fontWeight = FontWeight.SemiBold
+            ResponsiveText(
+                modifier = Modifier.fillMaxWidth(),
+                text = trainingName,
+                style = TextStyle(fontWeight = FontWeight.SemiBold),
+                targetTextSizeHeight = (maxHeight * .05F).value.toDouble().tdp,
+                color = Color.Black,
+                fontSize = { titleTextSize = it }
             )
 
-            //TODO Heart lottie
             Lottie(
                 modifier = Modifier
                     .size(113.dp, 152.dp),
                 lottieFile = bytesLottie.decodeToString(),
                 iterationCount = Int.MAX_VALUE
             )
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = stringResource(Res.string.exercise_time) + time,
+                    fontSize = titleTextSize,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.Black
+                )
+
+                Text(
+                    text = stringResource(Res.string.repetitions) + repeats,
+                    fontSize = titleTextSize,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color.Black
+                )
+            }
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -161,6 +209,17 @@ private fun TrainingScreenContent(
                     PauseButton(isEnabled = false)
                     NextButton()
                 }
+            }
+        }
+
+        if (plugVisibility) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(color = MaterialTheme.colorScheme.background),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator()
             }
         }
     }
