@@ -130,12 +130,13 @@ private fun TrainingScreenContent(
         Image(
             modifier = Modifier
                 .fillMaxWidth()
+                .height(72.dp)
                 .align(Alignment.TopCenter)
                 .onGloballyPositioned { coord ->
                     with(density) { paddingTop = coord.size.height.toDp() }
                 },
             imageVector = vectorResource(Res.drawable.ic_back_top),
-            contentScale = ContentScale.FillWidth,
+            contentScale = ContentScale.FillBounds,
             contentDescription = null
         )
 
