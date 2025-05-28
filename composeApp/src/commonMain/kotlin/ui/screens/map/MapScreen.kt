@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,8 +23,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -39,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import data.model.Day
 import data.model.DaysLineItemType
 import kegel_multi.composeapp.generated.resources.Res
+import kegel_multi.composeapp.generated.resources.complete_previous_day
 import kegel_multi.composeapp.generated.resources.day
 import kegel_multi.composeapp.generated.resources.days_in_a_row
 import kegel_multi.composeapp.generated.resources.duration
@@ -48,6 +54,8 @@ import kegel_multi.composeapp.generated.resources.ic_flame_keggle
 import kegel_multi.composeapp.generated.resources.ic_power_keggle
 import kegel_multi.composeapp.generated.resources.ic_timer_keggle
 import kegel_multi.composeapp.generated.resources.strength
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -62,24 +70,30 @@ import ui.theme.SoftCream
 import ui.theme.SoftPeach
 import ui.theme.White
 import utils.extensions.tdp
-import kotlin.random.Random
 
 @Composable
 fun MapScreen(
     navigationActions: AppNavigationActions,
+    snackbarHostState: SnackbarHostState,
     viewModel: MapViewModel = koinViewModel(),
 ) {
-    val days = listOf(
-        Day(id = 1, progress = Random.nextInt(101), close = false),
-        Day(id = 2, progress = Random.nextInt(101), close = false),
-        Day(id = 3, progress = Random.nextInt(101), close = false),
-        Day(id = 4, progress = Random.nextInt(101), close = true)
-    )
+    val coroutineScope = rememberCoroutineScope()
+    val messageHintSnackbar = stringResource(Res.string.complete_previous_day)
+    val daysState by viewModel.days.collectAsState(Dispatchers.Main)
+
+    LaunchedEffect(Unit) {
+        viewModel.update()
+    }
 
     MapScreenContent(
-        days = days,
-        onClick = {
-            navigationActions.navigateToTrainingScreen()
+        days = daysState,
+        onClick = { day -> navigationActions.navigateToTrainingScreen(day.id) },
+        onClickCloseDay = {
+            coroutineScope.launch {
+                if (snackbarHostState.currentSnackbarData == null) {
+                    snackbarHostState.showSnackbar(message = messageHintSnackbar)
+                }
+            }
         }
     )
 }
@@ -88,6 +102,7 @@ fun MapScreen(
 private fun MapScreenContent(
     days: List<Day>,
     onClick: (Day) -> Unit,
+    onClickCloseDay: () -> Unit,
     modifier: Modifier = Modifier
         .fillMaxSize()
         .padding(horizontal = 20.dp),
@@ -123,7 +138,11 @@ private fun MapScreenContent(
         }
         DaysLine()
 
-        DaysMap(days = days, onClick = onClick)
+        DaysMap(
+            days = days,
+            onClick = onClick,
+            onClickCloseDay = onClickCloseDay
+        )
     }
 }
 
@@ -243,10 +262,13 @@ private fun DaysLineItem(
 private fun DaysMap(
     days: List<Day>,
     onClick: (Day) -> Unit,
+    onClickCloseDay: () -> Unit,
     modifier: Modifier = Modifier.fillMaxSize(),
 ) {
-    val coroutineScope = rememberCoroutineScope()
-    val lazyListState = rememberLazyListState()
+    val lastOpenDayNumber = days.lastOrNull { it.state == Day.State.OPEN }?.number ?: 0
+    val lazyListState = rememberLazyListState(
+        initialFirstVisibleItemIndex = (lastOpenDayNumber - 2).coerceAtLeast(0)
+    )
     val dayOffsets = remember { mutableListOf<Dp>() }
 
     days.forEach { _ ->
@@ -254,15 +276,11 @@ private fun DaysMap(
         dayOffsets.add(dOffset)
     }
 
-    /*coroutineScope.launch {
-        val dayLastOpen = days.lastOrNull { day -> !day.close }
-        delay(200)
-        dayLastOpen?.let { day ->
-            if (day.number - 2 >= 0) {
-                lazyListState.scrollToItem(index = day.number - 2)
-            }
+    LaunchedEffect(Unit) {
+        if ((0..4).all { it != lastOpenDayNumber }) {
+            lazyListState.scrollToItem(lastOpenDayNumber - 2)
         }
-    }*/
+    }
 
     LazyColumn(
         modifier = modifier,
@@ -287,13 +305,17 @@ private fun DaysMap(
                             color = Color.Black.copy(alpha = .01F),
                             shape = CircleShape
                         )
-                        .shadow(elevation = if (day.close) 2.dp else 6.dp, shape = CircleShape)
+                        .shadow(
+                            elevation = if (day.state == Day.State.CLOSE) 2.dp else 6.dp,
+                            shape = CircleShape
+                        )
                 )
 
                 DayCircle(
                     day = day,
                     dayOffsetX = dayOffsetX,
-                    onClick = onClick
+                    onClick = onClick,
+                    onClickCloseDay = onClickCloseDay
                 )
             }
         }
@@ -306,6 +328,7 @@ private fun DayCircle(
     day: Day,
     dayOffsetX: Dp,
     onClick: (Day) -> Unit,
+    onClickCloseDay: () -> Unit,
 ) {
     val shape = CircleShape
 
@@ -313,13 +336,21 @@ private fun DayCircle(
         modifier = modifier
             .offset(x = dayOffsetX)
             .clip(shape = shape)
-            .clickable {
-                if (day.close) return@clickable
-                onClick(day)
+            .run {
+                when (day.state) {
+                    Day.State.CLOSE -> clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onClickCloseDay
+                    )
+
+                    Day.State.OPEN -> clickable { onClick(day) }
+                    Day.State.COMPLETED -> this
+                }
             },
         contentAlignment = Alignment.Center
     ) {
-        if (day.close) {
+        if (day.state == Day.State.CLOSE) {
             Image(
                 modifier = Modifier.fillMaxSize(),
                 imageVector = vectorResource(Res.drawable.ic_day_close),
@@ -342,7 +373,7 @@ private fun DayCircle(
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = stringResource(Res.string.day).plus(" ${day.id}"),
+                    text = stringResource(Res.string.day).plus(" ${day.number}"),
                     fontSize = 15.tdp,
                     color = White
                 )
@@ -352,8 +383,8 @@ private fun DayCircle(
                 modifier = Modifier.fillMaxSize(),
                 progress = { day.progress / 100F },
                 strokeWidth = 5.dp,
-                trackColor = EmeraldGreen,
-                color = Color.Transparent,
+                trackColor = Color.Transparent,
+                color = EmeraldGreen,
                 strokeCap = StrokeCap.Butt,
                 gapSize = 0.dp
             )

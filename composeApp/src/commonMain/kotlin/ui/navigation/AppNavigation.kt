@@ -68,9 +68,9 @@ class AppNavigationActions(private val navController: NavHostController) {
         )
     }
 
-    fun navigateToTrainingScreen(popUpTo: Boolean = false) {
+    fun navigateToTrainingScreen(id: String, popUpTo: Boolean = false) {
         navController.navigate(
-            route = AppNavDestinations.TrainingScreenDestinations,
+            route = AppNavDestinations.TrainingScreenDestinations(id),
             navOptions = navOptions {
                 launchSingleTop = true
                 restoreState = true

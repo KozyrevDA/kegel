@@ -1,8 +1,4 @@
 <resources>
-    <string name="title_home">Home</string>
-    <string name="title_map">Map</string>
-    <string name="title_chat">Chat</string>
-    <string name="title_profile">Profile</string>
     <string name="kegel_recommender">Kegel exercises are recommended</string>
     <string name="start_with_u_goal">Start by selecting your goal</string>
     <string name="go">START</string>
@@ -105,8 +101,11 @@
     <string name="kegel_plan_choosing_exercises">Choosing exercises…</string>
     <string name="kegel_plan_scheduling">Scheduling workouts…</string>
     <string name="kegel_plan_done">DONE!</string>
-    <string name="seconds_30">30 sec</string>
-    <string name="time_remaining">Remaining: 5:00 minutes</string>
+    <string name="seconds">sec</string>
+    <plurals name="time_remaining">
+        <item quantity="one">Remaining: %1$d:%2$d minute</item>
+        <item quantity="other">Remaining: %1$d:%2$d minutes</item>
+    </plurals>
     <string name="stop">STOP</string>
     <string name="start">START</string>
     <string name="completed">Completed</string>
@@ -120,6 +119,19 @@
     <string name="review_3">At first, I thought this was something just for women. But after talking to my doctor, I started practicing. After a month, I noticed real changes — better control, improved erections, and more energy overall. I recommend it to all men, especially after 30.</string>
     <string name="review_4">I'm so glad I discovered this technique. You can do the exercises anywhere, and they only take a few minutes a day. The results amazed me: my intimate life improved, old issues disappeared, and my self-esteem grew. I feel younger and more confident!</string>
     <string name="review_5">I was looking for a way to improve control and stamina without pills or chemicals. Kegels turned out to be exactly what I needed. After about a month of regular practice, I saw serious progress. Now I do them automatically every day and am very happy with the results.</string>
-    <string name="exercise_time">Exercise time: </string>
+    <string name="exercise_time">Exercise time:</string>
     <string name="repetitions">Repetitions: </string>
+    <string name="rest">Rest:</string>
+    <string name="exercise_complete">You have completed the exercise</string>
+    <string name="compression_hold">Compression and Hold</string>
+    <string name="pulsing_compression">Pulsing Compression</string>
+    <string name="diagram_breathing">Diagram Breathing</string>
+    <string name="exercise_1">Exercise 1: </string>
+    <string name="exercise_2">Exercise 2: </string>
+    <string name="exercise_3">Exercise 3: </string>
+    <string name="forward">Forward</string>
+    <string name="completed_all">You have completed all exercises</string>
+    <string name="finish">FINISH</string>
+    <string name="confirm_next_exercise">Are you sure you want to move to the next exercise without completing the current one?</string>
+    <string name="complete_previous_day">Complete the previous day</string>
 </resources>

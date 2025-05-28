@@ -24,9 +24,14 @@ object Koin {
         single { AppRepository(get(), get()) }
 
         viewModel { OnboardingViewModel(get()) }
-        viewModel { MapViewModel() }
+        viewModel { MapViewModel(get()) }
         viewModel { CreatePlanViewModel() }
         viewModel { SubscriptionViewModel() }
-        viewModel { TrainingViewModel() }
+        viewModel { (id: String) ->
+            TrainingViewModel(
+                appRepository = get(),
+                id = id
+            )
+        }
     }
 }

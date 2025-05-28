@@ -1,11 +1,14 @@
 package ui.screens.training
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -23,12 +26,17 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult.ActionPerformed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,25 +50,46 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import data.model.Day
+import data.model.TrainingState
 import kegel_multi.composeapp.generated.resources.Res
 import kegel_multi.composeapp.generated.resources.completed
+import kegel_multi.composeapp.generated.resources.completed_all
+import kegel_multi.composeapp.generated.resources.compression_hold
+import kegel_multi.composeapp.generated.resources.confirm_next_exercise
+import kegel_multi.composeapp.generated.resources.diagram_breathing
+import kegel_multi.composeapp.generated.resources.exercise_1
+import kegel_multi.composeapp.generated.resources.exercise_2
+import kegel_multi.composeapp.generated.resources.exercise_3
+import kegel_multi.composeapp.generated.resources.exercise_complete
 import kegel_multi.composeapp.generated.resources.exercise_time
+import kegel_multi.composeapp.generated.resources.finish
+import kegel_multi.composeapp.generated.resources.forward
 import kegel_multi.composeapp.generated.resources.ic_back_bottom
 import kegel_multi.composeapp.generated.resources.ic_back_top
 import kegel_multi.composeapp.generated.resources.ic_next
 import kegel_multi.composeapp.generated.resources.ic_pause
+import kegel_multi.composeapp.generated.resources.ic_play
+import kegel_multi.composeapp.generated.resources.pulsing_compression
 import kegel_multi.composeapp.generated.resources.repetitions
-import kegel_multi.composeapp.generated.resources.seconds_30
+import kegel_multi.composeapp.generated.resources.rest
+import kegel_multi.composeapp.generated.resources.seconds
 import kegel_multi.composeapp.generated.resources.start
 import kegel_multi.composeapp.generated.resources.stop
 import kegel_multi.composeapp.generated.resources.time_remaining
+import kegel_multi.composeapp.generated.resources.yes
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 import ui.components.Lottie
 import ui.navigation.AppNavigationActions
 import ui.theme.DarkGray
@@ -73,18 +102,84 @@ import ui.theme.SoftLavender
 import ui.theme.White
 import utils.extensions.tdp
 import utils.text.ResponsiveText
-import kotlin.random.Random
 
 @Composable
 fun TrainingScreen(
     navigationActions: AppNavigationActions,
-    viewModel: TrainingViewModel = koinViewModel(),
+    snackbarHostState: SnackbarHostState,
+    id: String,
+    viewModel: TrainingViewModel = koinViewModel(parameters = { parametersOf(id) }),
 ) {
+    val coroutineScope = rememberCoroutineScope()
+    val messageConfirmSnackbar = stringResource(Res.string.confirm_next_exercise)
+    val messageYesSnackbar = stringResource(Res.string.yes)
+    val trainingState by viewModel.trainingState.collectAsState(Dispatchers.Main)
+    val dayState by viewModel.day.collectAsState(Dispatchers.Main)
+
     TrainingScreenContent(
-        trainingName = "Упражнение 1: Сжатие и удержание",
-        time = stringResource(Res.string.seconds_30),
-        repeats = "0/3",
-        lottie = "keg_v1"
+        trainingName = when (trainingState.state) {
+            TrainingState.State.COMPLETE -> {
+                if (trainingState.trainingCurrent == trainingState.trainingMax) {
+                    stringResource(Res.string.completed_all)
+                } else {
+                    stringResource(Res.string.exercise_complete)
+                }
+            }
+
+            else -> when (trainingState.trainingCurrent) {
+                1 -> stringResource(Res.string.exercise_1).plus(stringResource(Res.string.compression_hold))
+                2 -> stringResource(Res.string.exercise_2).plus(stringResource(Res.string.pulsing_compression))
+                3 -> stringResource(Res.string.exercise_3).plus(stringResource(Res.string.diagram_breathing))
+                else -> stringResource(Res.string.completed_all)
+            }
+        },
+        time = " ${trainingState.timeCurrentMillis / 1000L} " + stringResource(Res.string.seconds),
+        repeats = "${trainingState.repeatsCurrent}/${trainingState.repeatsMax}",
+        lottie = when (trainingState.trainingCurrent) {
+            1 -> "keg_v1"
+            2 -> "keg_v2"
+            3 -> "keg_v3"
+            else -> "keg_v1"
+        },
+        trainingState = trainingState,
+        day = dayState,
+        onClickTrainingTimer = {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            viewModel.onClickTrainingTimer()
+            if (trainingState.state == TrainingState.State.COMPLETE &&
+                trainingState.trainingCurrent == trainingState.trainingMax
+            ) {
+                navigationActions.back()
+            }
+        },
+        onClickPrevButton = {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            viewModel.onClickPrevButton()
+        },
+        onClickPauseButton = {
+            snackbarHostState.currentSnackbarData?.dismiss()
+            viewModel.onClickPauseButton()
+        },
+        onClickNextButton = {
+            if (trainingState.trainingCurrent == trainingState.trainingMax &&
+                trainingState.state != TrainingState.State.COMPLETE
+            ) {
+                coroutineScope.launch {
+                    if (snackbarHostState.currentSnackbarData == null) {
+                        val result = snackbarHostState.showSnackbar(
+                            message = messageConfirmSnackbar,
+                            actionLabel = messageYesSnackbar,
+                            duration = SnackbarDuration.Short
+                        )
+                        if (result == ActionPerformed) {
+                            viewModel.onClickNextButton()
+                        }
+                    }
+                }
+            } else {
+                viewModel.onClickNextButton()
+            }
+        }
     )
 }
 
@@ -95,6 +190,12 @@ private fun TrainingScreenContent(
     time: String,
     repeats: String,
     lottie: String?,
+    trainingState: TrainingState,
+    day: Day,
+    onClickTrainingTimer: () -> Unit,
+    onClickPrevButton: () -> Unit,
+    onClickPauseButton: () -> Unit,
+    onClickNextButton: () -> Unit,
     modifier: Modifier = Modifier.fillMaxSize(),
 ) {
     BoxWithConstraints(
@@ -118,7 +219,7 @@ private fun TrainingScreenContent(
             }
         }
 
-        LaunchedEffect(Unit) {
+        LaunchedEffect(lottie) {
             lottie?.let { bytesLottie = Res.readBytes("files/$it.json") }
         }
 
@@ -156,10 +257,15 @@ private fun TrainingScreenContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacedBy)
         ) {
-            TopProgress(progress = Random.nextInt(101))
+            TopProgress(
+                trainingState = trainingState,
+                day = day
+            )
 
             ResponsiveText(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 6.dp),
                 text = trainingName,
                 style = TextStyle(fontWeight = FontWeight.SemiBold),
                 targetTextSizeHeight = (maxHeight * .05F).value.toDouble().tdp,
@@ -169,7 +275,7 @@ private fun TrainingScreenContent(
 
             Lottie(
                 modifier = Modifier
-                    .size(113.dp, 152.dp),
+                    .size(143.dp, 182.dp),
                 lottieFile = bytesLottie.decodeToString(),
                 iterationCount = Int.MAX_VALUE
             )
@@ -179,12 +285,41 @@ private fun TrainingScreenContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(
-                    text = stringResource(Res.string.exercise_time) + time,
-                    fontSize = titleTextSize,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Color.Black
-                )
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        modifier = Modifier.run {
+                            val isCurrentStateRest = trainingState.state == TrainingState.State.REST
+                            val isCurrentStatePauseAfterRest = trainingState.run {
+                                state == TrainingState.State.PAUSE && prevState == TrainingState.State.REST
+                            }
+                            val isComplete = trainingState.state == TrainingState.State.COMPLETE
+                            if (isCurrentStateRest || isCurrentStatePauseAfterRest || isComplete) {
+                                fillMaxWidth(.51F)
+                            } else {
+                                fillMaxWidth(.67F)
+                            }
+                        },
+                        text = when (trainingState.state) {
+                            TrainingState.State.WORK -> stringResource(Res.string.exercise_time)
+                            TrainingState.State.REST -> stringResource(Res.string.rest)
+                            else -> when (trainingState.prevState) {
+                                TrainingState.State.WORK -> stringResource(Res.string.exercise_time)
+                                TrainingState.State.REST -> stringResource(Res.string.rest)
+                                else -> stringResource(Res.string.exercise_time)
+                            }
+                        },
+                        fontSize = titleTextSize,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.Black,
+                        textAlign = TextAlign.End
+                    )
+                    Text(
+                        text = time,
+                        fontSize = titleTextSize,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.Black
+                    )
+                }
 
                 Text(
                     text = stringResource(Res.string.repetitions) + repeats,
@@ -200,16 +335,20 @@ private fun TrainingScreenContent(
             ) {
                 TrainingTimer(
                     modifier = Modifier.size(maxHeight * .23F),
-                    progress = Random.nextInt(101), isEnabled = true
+                    trainingState = trainingState,
+                    onClick = onClickTrainingTimer
                 )
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(50.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    PrevButton()
-                    PauseButton(isEnabled = false)
-                    NextButton()
+                    PrevButton(onClick = onClickPrevButton)
+                    PauseButton(
+                        trainingState = trainingState,
+                        onClick = onClickPauseButton
+                    )
+                    NextButton(onClick = onClickNextButton)
                 }
             }
         }
@@ -229,7 +368,8 @@ private fun TrainingScreenContent(
 
 @Composable
 private fun TopProgress(
-    progress: Int,
+    trainingState: TrainingState,
+    day: Day,
     modifier: Modifier = Modifier
         .fillMaxWidth()
         .padding(horizontal = 12.dp),
@@ -242,10 +382,13 @@ private fun TopProgress(
             fontWeight = FontWeight.SemiBold
         )
 
-        MultiColorProgressBar(progress = progress)
+        MultiColorProgressBar(
+            trainingState = trainingState,
+            day = day
+        )
 
         Text(
-            text = stringResource(Res.string.time_remaining),
+            text = getTimerText(trainingState.timeTotalCurrentMillis),
             fontSize = 14.tdp,
             color = Color.DarkGray,
             fontWeight = FontWeight.SemiBold
@@ -255,7 +398,8 @@ private fun TopProgress(
 
 @Composable
 private fun MultiColorProgressBar(
-    progress: Int,
+    trainingState: TrainingState,
+    day: Day,
     modifier: Modifier = Modifier
         .fillMaxWidth()
         .padding(vertical = 5.dp)
@@ -277,10 +421,21 @@ private fun MultiColorProgressBar(
                 shape = shape
             )
     ) {
+        val isCompleteAllTrainings = (1..trainingState.trainingMax).all { it in day.passTrainings }
+        val progress = if (isCompleteAllTrainings) {
+            1F
+        } else {
+            day.passTrainings.size.toFloat() / trainingState.trainingMax
+        }
         val animatedProgress by animateFloatAsState(
-            targetValue = progress / 100F,
-            animationSpec = tween(durationMillis = 500),
+            targetValue = progress,
+            animationSpec = tween(durationMillis = 500, easing = LinearEasing),
             label = "MultiColorProgressBar"
+        )
+        val animatedTextColor by animateColorAsState(
+            targetValue = if (animatedProgress > 0.6F) White else DeepPurple,
+            animationSpec = tween(durationMillis = 500),
+            label = "TextColorAnimation"
         )
 
         Box(
@@ -299,9 +454,13 @@ private fun MultiColorProgressBar(
             )
 
             Text(
-                text = "$progress%",
+                text = if (isCompleteAllTrainings) {
+                    "100%"
+                } else {
+                    "${day.passTrainings.size}/${trainingState.trainingMax}"
+                },
                 modifier = Modifier.align(Alignment.Center),
-                color = White,
+                color = animatedTextColor,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.tdp
             )
@@ -311,53 +470,84 @@ private fun MultiColorProgressBar(
 
 @Composable
 private fun TrainingTimer(
-    progress: Int,
-    isEnabled: Boolean,
+    trainingState: TrainingState,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier.size(190.dp),
 ) {
+    val progress = when (trainingState.state) {
+        TrainingState.State.START,
+        TrainingState.State.WORK,
+        -> trainingState.timeCurrentMillis.toFloat() / trainingState.trainingTimeMaxMillis
+
+        TrainingState.State.REST -> trainingState.timeCurrentMillis.toFloat() / trainingState.restTimeMaxMillis
+        else -> when (trainingState.prevState) {
+            TrainingState.State.WORK -> trainingState.timeCurrentMillis.toFloat() / trainingState.trainingTimeMaxMillis
+            TrainingState.State.REST -> trainingState.timeCurrentMillis.toFloat() / trainingState.restTimeMaxMillis
+            else -> 0F
+        }
+    }
+    val animatedProgress by animateFloatAsState(
+        targetValue = 1F - progress,
+        animationSpec = tween(durationMillis = 1000, easing = LinearEasing),
+        label = "TrainingTimer"
+    )
+
     BoxWithConstraints(modifier = modifier.clip(CircleShape)) {
         val maxHeight = maxHeight
 
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(CircleShape)
                 .padding(maxHeight * .1F)
+                .clip(CircleShape)
                 .run {
-                    if (isEnabled) {
-                        background(
-                            color = NeonGreen,
-                            shape = CircleShape
-                        )
-                    } else {
+                    if (
+                        trainingState.state == TrainingState.State.START ||
+                        trainingState.state == TrainingState.State.PAUSE
+                    ) {
                         background(
                             brush = Brush.verticalGradient(listOf(MediumLavender, DeepPurple)),
                             shape = CircleShape
                         )
+                    } else {
+                        background(
+                            color = NeonGreen,
+                            shape = CircleShape
+                        )
                     }
-                },
+                }
+                .clickable(onClick = onClick),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = if (isEnabled) {
-                    stringResource(Res.string.stop)
-                } else {
-                    stringResource(Res.string.start)
+            ResponsiveText(
+                modifier = Modifier.fillMaxWidth(),
+                text = when (trainingState.state) {
+                    TrainingState.State.START, TrainingState.State.PAUSE -> stringResource(Res.string.start)
+                    TrainingState.State.COMPLETE -> {
+                        if (trainingState.trainingCurrent == trainingState.trainingMax) {
+                            stringResource(Res.string.finish)
+                        } else {
+                            stringResource(Res.string.forward)
+                        }
+                    }
+
+                    else -> stringResource(Res.string.stop)
                 },
-                fontSize = (maxHeight * .154F).value.toDouble().tdp,
-                color = White,
-                fontWeight = FontWeight.SemiBold
+                style = TextStyle(
+                    fontSize = (maxHeight * .154F).value.toDouble().tdp,
+                    color = White,
+                    fontWeight = FontWeight.SemiBold,
+                )
             )
         }
 
         CircularProgressIndicator(
             modifier = Modifier.fillMaxSize(),
-            progress = { progress / 100F },
+            progress = { animatedProgress },
             strokeWidth = maxHeight * .1F,
-            trackColor = if (isEnabled) {
-                NeonGreen.copy(alpha = .4F)
-            } else {
-                MediumLavender.copy(alpha = .4F)
+            trackColor = when (trainingState.state) {
+                TrainingState.State.START, TrainingState.State.PAUSE -> MediumLavender.copy(alpha = .4F)
+                else -> NeonGreen.copy(alpha = .4F)
             },
             color = MediumGray.copy(alpha = .4F),
             strokeCap = StrokeCap.Butt,
@@ -367,33 +557,60 @@ private fun TrainingTimer(
 }
 
 @Composable
-private fun NextButton(modifier: Modifier = Modifier) {
-    Image(
-        modifier = modifier,
-        imageVector = vectorResource(Res.drawable.ic_next),
-        contentDescription = null
-    )
+private fun NextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            modifier = Modifier.padding(
+                horizontal = 16.dp,
+                vertical = 8.dp
+            ),
+            imageVector = vectorResource(Res.drawable.ic_next),
+            contentDescription = null
+        )
+    }
 }
 
 @Composable
-private fun PrevButton(modifier: Modifier = Modifier.rotate(180F)) {
-    Image(
-        modifier = modifier,
-        imageVector = vectorResource(Res.drawable.ic_next),
-        contentDescription = null
-    )
+private fun PrevButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier.rotate(180F),
+) {
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            modifier = Modifier.padding(
+                horizontal = 16.dp,
+                vertical = 8.dp
+            ),
+            imageVector = vectorResource(Res.drawable.ic_next),
+            contentDescription = null
+        )
+    }
 }
 
 @Composable
 private fun PauseButton(
-    isEnabled: Boolean,
+    trainingState: TrainingState,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier.size(66.dp),
 ) {
     Box(
         modifier = modifier
             .clip(CircleShape)
             .run {
-                if (isEnabled) {
+                if (trainingState.state == TrainingState.State.WORK) {
                     background(
                         color = NeonGreen,
                         shape = CircleShape
@@ -404,12 +621,29 @@ private fun PauseButton(
                         shape = CircleShape
                     )
                 }
-            },
+            }
+            .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         Image(
-            imageVector = vectorResource(Res.drawable.ic_pause),
+            imageVector = when (trainingState.state) {
+                TrainingState.State.WORK, TrainingState.State.REST -> vectorResource(Res.drawable.ic_pause)
+                else -> vectorResource(Res.drawable.ic_play)
+            },
             contentDescription = null
         )
     }
+}
+
+@Composable
+private fun getTimerText(timeMillis: Long): String {
+    val totalSeconds = timeMillis / 1000
+    val minutes = (totalSeconds / 60).toInt()
+    val seconds = (totalSeconds % 60).toInt()
+    val secondsStr = if (seconds < 10) "0$seconds" else "$seconds"
+    return pluralStringResource(
+        resource = Res.plurals.time_remaining,
+        quantity = minutes,
+        formatArgs = arrayOf(minutes, secondsStr)
+    )
 }

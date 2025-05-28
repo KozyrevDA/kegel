@@ -13,7 +13,7 @@ object AppNavDestinations {
     object SubscriptionScreenDestinations
 
     @Serializable
-    object TrainingScreenDestinations
+    data class TrainingScreenDestinations(val id: String)
 
     @Serializable
     object OnboardingScreenDestinations

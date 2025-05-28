@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -90,6 +92,7 @@ private fun AppContent(
     barsPadding: Boolean,
 ) {
     val initialRoute = remember { routeBottom.value }
+    val snackbarHostState = remember { SnackbarHostState() }
 
     Scaffold(
         modifier = Modifier
@@ -120,7 +123,8 @@ private fun AppContent(
                     }
                 }
             )
-        }
+        },
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
     ) {
         AppNavGraph(
             modifier = Modifier.padding(
@@ -131,6 +135,7 @@ private fun AppContent(
             navController = navController,
             navigationActions = navigationActions,
             startDestination = initialRoute,
+            snackbarHostState = snackbarHostState,
             onCurrentRoute = { currentRoute.value = it },
         )
     }

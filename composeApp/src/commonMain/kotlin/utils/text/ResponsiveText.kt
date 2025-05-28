@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import getPlatform
 
-private const val TEXT_SCALE_REDUCTION_INTERVAL = 0.9F
+private const val TEXT_SCALE_REDUCTION_INTERVAL = 0.96F
 
 @Composable
 fun ResponsiveText(

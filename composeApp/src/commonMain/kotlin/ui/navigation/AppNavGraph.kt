@@ -4,12 +4,14 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import ui.screens.map.MapScreen
 import ui.screens.onboarding.OnboardingScreen
 import ui.screens.plan.CreatePlanScreen
@@ -26,6 +28,7 @@ fun AppNavGraph(
     navController: NavHostController,
     navigationActions: AppNavigationActions,
     startDestination: Any,
+    snackbarHostState: SnackbarHostState,
     onCurrentRoute: (Any) -> Unit,
 ) {
     NavHost(
@@ -93,7 +96,10 @@ fun AppNavGraph(
         ) {
             onCurrentRoute(AppNavDestinations.MapScreenDestinations)
             Surface(color = MaterialTheme.colorScheme.background) {
-                MapScreen(navigationActions = navigationActions)
+                MapScreen(
+                    navigationActions = navigationActions,
+                    snackbarHostState = snackbarHostState,
+                )
             }
         }
 
@@ -187,9 +193,15 @@ fun AppNavGraph(
                 )
             }
         ) {
+            val args = it.toRoute<AppNavDestinations.TrainingScreenDestinations>()
+
             onCurrentRoute(AppNavDestinations.TrainingScreenDestinations)
             Surface(color = MaterialTheme.colorScheme.background) {
-                TrainingScreen(navigationActions = navigationActions)
+                TrainingScreen(
+                    navigationActions = navigationActions,
+                    snackbarHostState = snackbarHostState,
+                    id = args.id
+                )
             }
         }
     }

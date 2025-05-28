@@ -2,13 +2,17 @@ package data.local
 
 import DatabaseDriverFactory
 import com.kegel.men.exercises.AppDatabase
+import data.local.entity.DayEntity
 import data.local.entity.OnboardingDataEntity
+import utils.extensions.toListInt
+import utils.extensions.toStingSet
 
 class Database(databaseDriverFactory: DatabaseDriverFactory) {
     private val database = AppDatabase(databaseDriverFactory.createDriver())
     private val onboardingQueries = database.onboardingQueries
+    private val daysQueries = database.daysQueries
 
-    fun insert(onboardingDataEntity: OnboardingDataEntity) {
+    fun upsert(onboardingDataEntity: OnboardingDataEntity) {
         onboardingQueries.insertOnboardingData(
             uid = onboardingDataEntity.uid.toLong(),
             goal = onboardingDataEntity.goal?.toLong(),
@@ -33,8 +37,26 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
         )
     }
 
+    fun upsert(dayEntity: DayEntity) {
+        daysQueries.insertDay(
+            id = dayEntity.id,
+            number = dayEntity.number.toLong(),
+            pass_trainings = dayEntity.passTrainings.toStingSet(),
+            progress = dayEntity.progress.toLong(),
+            state = dayEntity.state
+        )
+    }
+
     fun getOnboardingData(): OnboardingDataEntity? {
         return onboardingQueries.getOnboardingData(::mapOnboardingDataEntity).executeAsOneOrNull()
+    }
+
+    fun getDaysList(): List<DayEntity> {
+        return daysQueries.getDaysList(mapper = ::mapDayEntity).executeAsList()
+    }
+
+    fun getDay(id: String): DayEntity {
+        return daysQueries.getDay(id = id, mapper = ::mapDayEntity).executeAsOne()
     }
 
     private fun mapOnboardingDataEntity(
@@ -80,6 +102,22 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
             questionIncontinence = questionIncontinence?.toInt(),
             questionDigestiveIssues = questionDigestiveIssues?.toInt(),
             questionConstipation = questionConstipation?.toInt()
+        )
+    }
+
+    private fun mapDayEntity(
+        id: String,
+        number: Long,
+        passTrainings: String,
+        progress: Long,
+        state: String,
+    ): DayEntity {
+        return DayEntity(
+            id = id,
+            number = number.toInt(),
+            passTrainings = passTrainings.toListInt(),
+            progress = progress.toInt(),
+            state = state
         )
     }
 }

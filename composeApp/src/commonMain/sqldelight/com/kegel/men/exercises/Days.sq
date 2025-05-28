@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS days(
+     id TEXT PRIMARY KEY NOT NULL,
+     number INTEGER NOT NULL,
+     pass_trainings TEXT NOT NULL,
+     progress INTEGER NOT NULL,
+     state TEXT NOT NULL
+);
+
+insertDay:
+INSERT OR REPLACE INTO days
+VALUES(?,?,?,?,?);
+
+getDaysList:
+SELECT * FROM days;
+
+getDay:
+SELECT * FROM days WHERE id = ?;

@@ -1,8 +1,4 @@
 <resources>
-    <string name="title_home">Home</string>
-    <string name="title_map">Map</string>
-    <string name="title_chat">Chat</string>
-    <string name="title_profile">Profile</string>
     <string name="kegel_recommender">Кегель-упражнения рекомендуют</string>
     <string name="start_with_u_goal">Начните с выбора вашей цели</string>
     <string name="go">НАЧАТЬ</string>
@@ -105,8 +101,12 @@
     <string name="kegel_plan_choosing_exercises">Выбор упражнений…</string>
     <string name="kegel_plan_scheduling">Планирование тренировок…</string>
     <string name="kegel_plan_done">СДЕЛАНО!</string>
-    <string name="seconds_30">30 сек</string>
-    <string name="time_remaining">Осталось: 5:00 минут</string>
+    <string name="seconds">сек</string>
+    <plurals name="time_remaining">
+        <item quantity="one">Осталось: %1$d:%2$d минута</item>
+        <item quantity="few">Осталось: %1$d:%2$d минуты</item>
+        <item quantity="many">Осталось: %1$d:%2$d минут</item>
+    </plurals>
     <string name="stop">СТОП</string>
     <string name="start">СТАРТ</string>
     <string name="completed">Выполнено</string>
@@ -120,6 +120,19 @@
     <string name="review_3">Сначала думал, что это что-то только для женщин, но после консультации с врачом начал практиковать. Уже через месяц почувствовал изменения — лучше контролирую процесс, улучшилась эрекция, и вообще стало больше энергии. Всем мужчинам рекомендую уделить этому внимание, особенно после 30 лет.</string>
     <string name="review_4">Очень рад, что открыл для себя эту технику. Делать упражнения можно где угодно, это занимает всего несколько минут в день. Результаты поразили: улучшилось качество интимной жизни, ушли прежние проблемы, повысилась самооценка. Чувствую себя моложе и увереннее!</string>
     <string name="review_5">Долго искал способы улучшить контроль и выносливость без таблеток и химии. Кегель оказался именно тем, что нужно. Примерно через месяц регулярных занятий почувствовал серьёзный прогресс. Сейчас делаю упражнения на автомате каждый день и результатами очень доволен.</string>
-    <string name="exercise_time">Время упражнения: </string>
+    <string name="exercise_time">Время упражнения:</string>
     <string name="repetitions">Повторы: </string>
+    <string name="rest">Отдых:</string>
+    <string name="exercise_complete">Вы завершили упражнение</string>
+    <string name="compression_hold">Сжатие и удержание&#160;</string>
+    <string name="pulsing_compression">Пульсирующее сжатие</string>
+    <string name="diagram_breathing">Диаграммное дыхание</string>
+    <string name="exercise_1">&#160;Упражнение 1: </string>
+    <string name="exercise_2">Упражнение 2: </string>
+    <string name="exercise_3">Упражнение 3: </string>
+    <string name="forward">Вперёд</string>
+    <string name="completed_all">Вы завершили все упражнения</string>
+    <string name="finish">ЗАВЕРШИТЬ</string>
+    <string name="confirm_next_exercise">Вы уверены, что хотите перейти к следующему упражнению, не завершив текущее?</string>
+    <string name="complete_previous_day">Завершите предыдущий день</string>
 </resources>
