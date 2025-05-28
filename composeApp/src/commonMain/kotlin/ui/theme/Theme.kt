@@ -11,14 +11,14 @@ val DarkColorScheme = darkColorScheme(
     secondary = NeonGreen,
     tertiary = MangoOrange,
     background = Color.DarkGray,
-    onBackground = Color.White
+    onBackground = White
 )
 
 val LightColorScheme = lightColorScheme(
     primary = DeepPurple,
     secondary = NeonGreen,
     tertiary = MangoOrange,
-    background = Color.White,
+    background = White,
     onBackground = DarkGray
 )
 

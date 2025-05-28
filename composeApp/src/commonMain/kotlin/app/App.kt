@@ -31,20 +31,34 @@ import ui.navigation.AppNavigationActions
 import ui.theme.KegelTheme
 
 @Composable
-fun App() {
+fun App(onHideNav: (Boolean) -> Unit = {}) {
     KoinContext(context = koinConfiguration()) {
         val sharedPrefs: SharedPrefs = koinInject()
         val navController = rememberNavController()
         val navigationActions = remember(navController) { AppNavigationActions(navController) }
         val routeBottom: MutableState<Any> = remember { mutableStateOf(initRoute(sharedPrefs)) }
-        var showBottomBar by remember { mutableStateOf(false) }
         val heightBottomBarInPx = remember { mutableIntStateOf(0) }
         val currentRoute = remember { mutableStateOf(routeBottom.value) }
+        var showBottomBar by remember { mutableStateOf(false) }
+        var barsPadding by remember { mutableStateOf(true) }
 
         LaunchedEffect(currentRoute.value) {
             showBottomBar = when (currentRoute.value) {
                 AppNavDestinations.OnboardingScreenDestinations -> false
                 AppNavDestinations.CreatePlanScreenDestinations -> false
+                AppNavDestinations.TrainingScreenDestinations -> {
+                    onHideNav(true)
+                    false
+                }
+
+                else -> {
+                    onHideNav(false)
+                    true
+                }
+            }
+
+            barsPadding = when (currentRoute.value) {
+                AppNavDestinations.TrainingScreenDestinations -> false
                 else -> true
             }
         }
@@ -57,7 +71,8 @@ fun App() {
                     navigationActions = navigationActions,
                     heightBottomBarInPx = heightBottomBarInPx,
                     currentRoute = currentRoute,
-                    showBottomBar = showBottomBar
+                    showBottomBar = showBottomBar,
+                    barsPadding = barsPadding
                 )
             }
         }
@@ -72,19 +87,23 @@ private fun AppContent(
     heightBottomBarInPx: MutableState<Int>,
     currentRoute: MutableState<Any>,
     showBottomBar: Boolean,
+    barsPadding: Boolean,
 ) {
     val initialRoute = remember { routeBottom.value }
 
     Scaffold(
         modifier = Modifier
             .run {
-                if (getPlatform().name == Platform.Name.ANDROID) {
+                if (getPlatform().name == Platform.Name.ANDROID && barsPadding) {
                     navigationBarsPadding()
                         .statusBarsPadding()
                 } else this
             },
         bottomBar = {
-            if (!showBottomBar) return@Scaffold
+            if (!showBottomBar) {
+                heightBottomBarInPx.value = 0
+                return@Scaffold
+            }
 
             KegelBottomBar(
                 routeBottom = routeBottom.value,

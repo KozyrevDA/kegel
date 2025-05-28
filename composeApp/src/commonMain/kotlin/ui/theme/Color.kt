@@ -2,6 +2,7 @@ package ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+val White = Color(0xFFFFFFFF)
 val LightGrayBackground = Color(0xFFE0E0E0)
 val SoftLavender = Color(0xFF9B7FFF)
 val DeepPurple = Color(0xFF542AE7)

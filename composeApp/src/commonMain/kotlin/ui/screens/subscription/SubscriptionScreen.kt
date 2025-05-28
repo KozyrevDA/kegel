@@ -106,6 +106,7 @@ import ui.theme.DividerGray
 import ui.theme.IndigoBlue
 import ui.theme.PurpleAccent
 import ui.theme.SnowGray
+import ui.theme.White
 import utils.extensions.tdp
 
 @Composable
@@ -415,8 +416,8 @@ private fun PlanButton(
                 selected = isSelected,
                 colors = RadioButtonDefaults.colors()
                     .copy(
-                        selectedColor = Color.White,
-                        unselectedColor = Color.White
+                        selectedColor = White,
+                        unselectedColor = White
                     ),
                 onClick = { }
             )
@@ -426,7 +427,7 @@ private fun PlanButton(
             Text(
                 text = text,
                 fontSize = 16.tdp,
-                color = Color.White,
+                color = White,
                 fontWeight = FontWeight.Medium,
             )
         }
@@ -437,7 +438,7 @@ private fun PlanButton(
                 .padding(end = 20.dp),
             text = price,
             fontSize = 24.tdp,
-            color = Color.White,
+            color = White,
             fontWeight = FontWeight.SemiBold,
         )
     }
@@ -666,7 +667,7 @@ private fun PlanItemFree(modifier: Modifier = Modifier.fillMaxWidth()) {
                 text = stringResource(Res.string.free),
                 fontSize = 20.tdp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White
+                color = White
             )
             Spacer(modifier = Modifier.height(16.dp))
             PlanItemRow(text = stringResource(Res.string.fitness_exercises), isInclude = true)
@@ -693,7 +694,7 @@ private fun PlanItemPremium(modifier: Modifier = Modifier.fillMaxWidth()) {
                 text = stringResource(Res.string.premium),
                 fontSize = 20.tdp,
                 fontWeight = FontWeight.Medium,
-                color = Color.White
+                color = White
             )
             Spacer(modifier = Modifier.height(16.dp))
             PlanItemRow(text = stringResource(Res.string.fitness_exercises), isInclude = true)
@@ -744,7 +745,7 @@ private fun PlanItemRow(
             text = text,
             fontSize = 10.tdp,
             fontWeight = FontWeight.Medium,
-            color = Color.White,
+            color = White,
             lineHeight = 11.tdp
         )
     }

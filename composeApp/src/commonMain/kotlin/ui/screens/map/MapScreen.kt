@@ -60,6 +60,7 @@ import ui.theme.NeonGreen
 import ui.theme.PaleBlue
 import ui.theme.SoftCream
 import ui.theme.SoftPeach
+import ui.theme.White
 import utils.extensions.tdp
 import kotlin.random.Random
 
@@ -215,7 +216,7 @@ private fun DaysLineItem(
                 text = number,
                 fontSize = 20.tdp,
                 fontWeight = FontWeight.SemiBold,
-                color = Color.White
+                color = White
             )
         }
     } else {
@@ -232,7 +233,7 @@ private fun DaysLineItem(
                 text = number,
                 fontSize = 20.tdp,
                 fontWeight = FontWeight.SemiBold,
-                color = if (type == DaysLineItemType.CLOSE) Color.White else MangoOrange
+                color = if (type == DaysLineItemType.CLOSE) White else MangoOrange
             )
         }
     }
@@ -337,13 +338,13 @@ private fun DayCircle(
                 Text(
                     text = "${day.progress}%",
                     fontSize = 23.tdp,
-                    color = Color.White,
+                    color = White,
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
                     text = stringResource(Res.string.day).plus(" ${day.id}"),
                     fontSize = 15.tdp,
-                    color = Color.White
+                    color = White
                 )
             }
 

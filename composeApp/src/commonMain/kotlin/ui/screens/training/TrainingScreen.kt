@@ -70,6 +70,7 @@ import ui.theme.MediumGray
 import ui.theme.MediumLavender
 import ui.theme.NeonGreen
 import ui.theme.SoftLavender
+import ui.theme.White
 import utils.extensions.tdp
 import utils.text.ResponsiveText
 import kotlin.random.Random
@@ -299,7 +300,7 @@ private fun MultiColorProgressBar(
             Text(
                 text = "$progress%",
                 modifier = Modifier.align(Alignment.Center),
-                color = Color.White,
+                color = White,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 14.tdp
             )
@@ -343,7 +344,7 @@ private fun TrainingTimer(
                     stringResource(Res.string.start)
                 },
                 fontSize = (maxHeight * .154F).value.toDouble().tdp,
-                color = Color.White,
+                color = White,
                 fontWeight = FontWeight.SemiBold
             )
         }
