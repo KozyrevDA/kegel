@@ -1,5 +1,6 @@
 package utils.text
 
+import Platform
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -14,6 +15,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import getPlatform
 
 private const val TEXT_SCALE_REDUCTION_INTERVAL = 0.9F
 
@@ -28,6 +30,7 @@ fun ResponsiveText(
     maxLines: Int = 1,
     fontSize: (TextUnit) -> Unit = {},
 ) {
+    val platform = getPlatform().name
     var textSize by remember { mutableStateOf(targetTextSizeHeight) }
     var shouldDraw by remember { mutableStateOf(false) }
 
@@ -45,16 +48,29 @@ fun ResponsiveText(
         fontStyle = style.fontStyle,
         fontWeight = style.fontWeight,
         lineHeight = style.lineHeight,
-        maxLines = maxLines,
+        maxLines = if (platform == Platform.Name.ANDROID) maxLines else maxLines + 1,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { textLayoutResult ->
-            val maxCurrentLineIndex: Int = textLayoutResult.lineCount - 1
+            when (platform) {
+                Platform.Name.ANDROID -> {
+                    val maxCurrentLineIndex: Int = textLayoutResult.lineCount - 1
 
-            if (textLayoutResult.isLineEllipsized(maxCurrentLineIndex)) {
-                textSize = textSize.times(TEXT_SCALE_REDUCTION_INTERVAL)
-                fontSize(textSize)
-            } else {
-                shouldDraw = true
+                    if (textLayoutResult.isLineEllipsized(maxCurrentLineIndex)) {
+                        textSize = textSize.times(TEXT_SCALE_REDUCTION_INTERVAL)
+                        fontSize(textSize)
+                    } else {
+                        shouldDraw = true
+                    }
+                }
+
+                Platform.Name.IOS -> {
+                    if (textLayoutResult.lineCount > maxLines) {
+                        textSize = textSize.times(TEXT_SCALE_REDUCTION_INTERVAL)
+                        fontSize(textSize)
+                    } else {
+                        shouldDraw = true
+                    }
+                }
             }
         },
     )
@@ -70,6 +86,7 @@ fun ResponsiveText(
     targetTextSizeHeight: TextUnit = style.fontSize,
     maxLines: Int = 1,
 ) {
+    val platform = getPlatform().name
     var textSize by remember { mutableStateOf(targetTextSizeHeight) }
     var shouldDraw by remember { mutableStateOf(false) }
 
@@ -87,15 +104,27 @@ fun ResponsiveText(
         fontStyle = style.fontStyle,
         fontWeight = style.fontWeight,
         lineHeight = style.lineHeight,
-        maxLines = maxLines,
+        maxLines = if (platform == Platform.Name.ANDROID) maxLines else maxLines + 1,
         overflow = TextOverflow.Ellipsis,
         onTextLayout = { textLayoutResult ->
-            val maxCurrentLineIndex: Int = textLayoutResult.lineCount - 1
+            when (platform) {
+                Platform.Name.ANDROID -> {
+                    val maxCurrentLineIndex: Int = textLayoutResult.lineCount - 1
 
-            if (textLayoutResult.isLineEllipsized(maxCurrentLineIndex)) {
-                textSize = textSize.times(TEXT_SCALE_REDUCTION_INTERVAL)
-            } else {
-                shouldDraw = true
+                    if (textLayoutResult.isLineEllipsized(maxCurrentLineIndex)) {
+                        textSize = textSize.times(TEXT_SCALE_REDUCTION_INTERVAL)
+                    } else {
+                        shouldDraw = true
+                    }
+                }
+
+                Platform.Name.IOS -> {
+                    if (textLayoutResult.lineCount > maxLines) {
+                        textSize = textSize.times(TEXT_SCALE_REDUCTION_INTERVAL)
+                    } else {
+                        shouldDraw = true
+                    }
+                }
             }
         },
     )
