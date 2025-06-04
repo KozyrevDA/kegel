@@ -67,6 +67,9 @@ kotlin {
 
             //Lottie compose multi
             implementation(libs.compottie)
+
+            //Datetime
+            implementation(libs.kotlinx.datetime)
         }
         iosMain.dependencies {
             implementation(libs.stately.common)

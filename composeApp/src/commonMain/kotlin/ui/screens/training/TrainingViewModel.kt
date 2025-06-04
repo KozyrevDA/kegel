@@ -3,6 +3,7 @@ package ui.screens.training
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import data.model.Day
+import data.model.DayProgress
 import data.model.TrainingState
 import data.repository.AppRepository
 import kotlinx.coroutines.Job
@@ -20,6 +21,7 @@ class TrainingViewModel(
     private var trainingJob: Job? = null
     private val _trainingState = MutableStateFlow(TrainingState.defaultDebug()) //TODO test
     private val _day = MutableStateFlow(appRepository.getDay(id))
+    private val _dayProgress = MutableStateFlow(appRepository.getDayProgressCurrent())
     val trainingState = _trainingState.asStateFlow()
     val day = _day.asStateFlow()
 
@@ -215,6 +217,7 @@ class TrainingViewModel(
                                     )
                                 } else {
                                     trainingComplete(passTraining = trainingCurrent)
+                                    dayProgressComplete()
                                     copy(
                                         state = TrainingState.State.COMPLETE,
                                         prevState = TrainingState.State.REST
@@ -260,5 +263,12 @@ class TrainingViewModel(
             )
         }
         appRepository.upsert(_day.value)
+    }
+
+    private fun dayProgressComplete() {
+        val dayProgressUpd = _dayProgress.value.run {
+            copy(state = DayProgress.State.COMPLETED)
+        }
+        appRepository.upsert(dayProgressUpd)
     }
 }

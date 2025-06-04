@@ -3,6 +3,7 @@ package data.local
 import DatabaseDriverFactory
 import com.kegel.men.exercises.AppDatabase
 import data.local.entity.DayEntity
+import data.local.entity.DayProgressEntity
 import data.local.entity.OnboardingDataEntity
 import utils.extensions.toListInt
 import utils.extensions.toStingSet
@@ -11,6 +12,7 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
     private val database = AppDatabase(databaseDriverFactory.createDriver())
     private val onboardingQueries = database.onboardingQueries
     private val daysQueries = database.daysQueries
+    private val daysProgressQueries = database.daysProgressQueries
 
     fun upsert(onboardingDataEntity: OnboardingDataEntity) {
         onboardingQueries.insertOnboardingData(
@@ -47,6 +49,16 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
         )
     }
 
+    fun upsert(dayProgressEntity: DayProgressEntity) {
+        daysProgressQueries.insertDayProgress(
+            id = dayProgressEntity.id,
+            day_of_month = dayProgressEntity.dayOfMonth.toLong(),
+            month_number = dayProgressEntity.monthNumber.toLong(),
+            year = dayProgressEntity.year.toLong(),
+            state = dayProgressEntity.state
+        )
+    }
+
     fun getOnboardingData(): OnboardingDataEntity? {
         return onboardingQueries.getOnboardingData(::mapOnboardingDataEntity).executeAsOneOrNull()
     }
@@ -57,6 +69,41 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
 
     fun getDay(id: String): DayEntity {
         return daysQueries.getDay(id = id, mapper = ::mapDayEntity).executeAsOne()
+    }
+
+    fun getDaysProgressListByMonth(
+        monthNumber: Int,
+        year: Int,
+    ): List<DayProgressEntity> {
+        return daysProgressQueries.getDaysProgressListByMonth(
+            month_number = monthNumber.toLong(),
+            year = year.toLong(),
+            mapper = ::mapDayProgressEntity
+        ).executeAsList()
+    }
+
+    fun getDayProgressByDate(
+        dayOfMonth: Int,
+        monthNumber: Int,
+        year: Int,
+    ): DayProgressEntity? {
+        return daysProgressQueries.getDayProgressByDate(
+            day_of_month = dayOfMonth.toLong(),
+            month_number = monthNumber.toLong(),
+            year = year.toLong(),
+            mapper = ::mapDayProgressEntity
+        ).executeAsOneOrNull()
+    }
+
+    fun getDaysProgressListByState(state: String): List<DayProgressEntity> {
+        return daysProgressQueries.getDaysProgressListByState(
+            state = state,
+            mapper = ::mapDayProgressEntity
+        ).executeAsList()
+    }
+
+    fun isEmptyDayProgressTable(): Boolean {
+        return (database.daysProgressQueries.countAll().executeAsOneOrNull() ?: 0L) == 0L
     }
 
     private fun mapOnboardingDataEntity(
@@ -117,6 +164,22 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
             number = number.toInt(),
             passTrainings = passTrainings.toListInt(),
             progress = progress.toInt(),
+            state = state
+        )
+    }
+
+    private fun mapDayProgressEntity(
+        id: String,
+        dayOfMonth: Long,
+        monthNumber: Long,
+        year: Long,
+        state: String,
+    ): DayProgressEntity {
+        return DayProgressEntity(
+            id = id,
+            dayOfMonth = dayOfMonth.toInt(),
+            monthNumber = monthNumber.toInt(),
+            year = year.toInt(),
             state = state
         )
     }

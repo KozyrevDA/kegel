@@ -135,4 +135,5 @@
     <string name="finish">ЗАВЕРШИТЬ</string>
     <string name="confirm_next_exercise">Вы уверены, что хотите перейти к следующему упражнению, не завершив текущее?</string>
     <string name="complete_previous_day">Завершите предыдущий день</string>
+    <string name="freeze_day_question">Заморозить день?</string>
 </resources>

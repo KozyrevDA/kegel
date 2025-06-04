@@ -134,4 +134,5 @@
     <string name="finish">FINISH</string>
     <string name="confirm_next_exercise">Are you sure you want to move to the next exercise without completing the current one?</string>
     <string name="complete_previous_day">Complete the previous day</string>
+    <string name="freeze_day_question">Freeze day?</string>
 </resources>

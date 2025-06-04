@@ -16,7 +16,7 @@ class OnboardingViewModel(private val appRepository: AppRepository) : ViewModel(
 
     fun saveOnboardingData() {
         appRepository.saveOnboardingResult(_onboardingDataData.value)
-        appRepository.firstGenerationsDays()
+        appRepository.firstGenerateDays()
         appRepository.putFirstLaunchApp(false)
     }
 }

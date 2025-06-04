@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS days_progress(
+     id TEXT PRIMARY KEY NOT NULL,
+     day_of_month INTEGER NOT NULL,
+     month_number INTEGER NOT NULL,
+     year INTEGER NOT NULL,
+     state TEXT NOT NULL
+);
+
+insertDayProgress:
+INSERT OR REPLACE INTO days_progress
+VALUES(?,?,?,?,?);
+
+getDaysProgressListByMonth:
+SELECT * FROM days_progress WHERE month_number = ? AND year = ?;
+
+getDayProgressByDate:
+SELECT * FROM days_progress WHERE day_of_month = ? AND month_number = ? AND year = ?;
+
+getDaysProgressListByState:
+SELECT * FROM days_progress WHERE state = ?;
+
+countAll:
+SELECT COUNT(*) FROM days_progress;

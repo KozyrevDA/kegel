@@ -1,5 +1,6 @@
 package data.model
 
+import app.Constants.DEFAULT_TRAINING
 import data.local.entity.DayEntity
 
 data class Day(
@@ -14,7 +15,6 @@ data class Day(
     }
 
     companion object {
-        const val DEFAULT_TRAINING = "default_"
         private var number = 1
 
         fun default() = Day(
@@ -33,7 +33,7 @@ data class Day(
             state = State.CLOSE
         )
 
-        fun firstGenerations() = List(4) { index ->
+        fun firstGenerate() = List(4) { index ->
             Day(
                 id = DEFAULT_TRAINING.plus(index + 1),
                 number = index + 1,
@@ -52,7 +52,3 @@ fun Day.toEntity() = DayEntity(
     progress = progress,
     state = state.toString()
 )
-
-enum class DaysLineItemType {
-    CLOSE, CURRENT, FUTURE
-}

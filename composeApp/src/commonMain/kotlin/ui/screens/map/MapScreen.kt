@@ -23,7 +23,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult.ActionPerformed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,18 +44,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import data.model.Day
-import data.model.DaysLineItemType
+import data.model.DayProgress
 import kegel_multi.composeapp.generated.resources.Res
 import kegel_multi.composeapp.generated.resources.complete_previous_day
 import kegel_multi.composeapp.generated.resources.day
 import kegel_multi.composeapp.generated.resources.days_in_a_row
 import kegel_multi.composeapp.generated.resources.duration
+import kegel_multi.composeapp.generated.resources.freeze_day_question
 import kegel_multi.composeapp.generated.resources.ic_current_day
 import kegel_multi.composeapp.generated.resources.ic_day_close
 import kegel_multi.composeapp.generated.resources.ic_flame_keggle
 import kegel_multi.composeapp.generated.resources.ic_power_keggle
 import kegel_multi.composeapp.generated.resources.ic_timer_keggle
 import kegel_multi.composeapp.generated.resources.strength
+import kegel_multi.composeapp.generated.resources.yes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -66,6 +70,7 @@ import ui.theme.LightPeriwinkle
 import ui.theme.MangoOrange
 import ui.theme.NeonGreen
 import ui.theme.PaleBlue
+import ui.theme.ScarletRed
 import ui.theme.SoftCream
 import ui.theme.SoftPeach
 import ui.theme.White
@@ -78,8 +83,11 @@ fun MapScreen(
     viewModel: MapViewModel = koinViewModel(),
 ) {
     val coroutineScope = rememberCoroutineScope()
-    val messageHintSnackbar = stringResource(Res.string.complete_previous_day)
+    val messageHintCloseDaySnackbar = stringResource(Res.string.complete_previous_day)
+    val messageHintFrozenSnackbar = stringResource(Res.string.freeze_day_question)
+    val messageYesSnackbar = stringResource(Res.string.yes)
     val daysState by viewModel.days.collectAsState(Dispatchers.Main)
+    val daysProgressWeekState by viewModel.daysProgressWeek.collectAsState(Dispatchers.Main)
 
     LaunchedEffect(Unit) {
         viewModel.update()
@@ -87,11 +95,32 @@ fun MapScreen(
 
     MapScreenContent(
         days = daysState,
-        onClick = { day -> navigationActions.navigateToTrainingScreen(day.id) },
+        daysProgressWeek = daysProgressWeekState,
+        onClick = { day ->
+            snackbarHostState.currentSnackbarData?.dismiss()
+            navigationActions.navigateToTrainingScreen(day.id)
+        },
         onClickCloseDay = {
+            snackbarHostState.currentSnackbarData?.dismiss()
             coroutineScope.launch {
                 if (snackbarHostState.currentSnackbarData == null) {
-                    snackbarHostState.showSnackbar(message = messageHintSnackbar)
+                    snackbarHostState.showSnackbar(message = messageHintCloseDaySnackbar)
+                }
+            }
+        },
+        onClickFrozen = { dayProgress ->
+            coroutineScope.launch {
+                if (snackbarHostState.currentSnackbarData == null) {
+                    val result = snackbarHostState.showSnackbar(
+                        message = messageHintFrozenSnackbar,
+                        actionLabel = messageYesSnackbar,
+                        withDismissAction = true,
+                        duration = SnackbarDuration.Short
+                    )
+
+                    if (result == ActionPerformed) {
+                        viewModel.onClickFrozen(dayProgress)
+                    }
                 }
             }
         }
@@ -101,8 +130,10 @@ fun MapScreen(
 @Composable
 private fun MapScreenContent(
     days: List<Day>,
+    daysProgressWeek: List<DayProgress>,
     onClick: (Day) -> Unit,
     onClickCloseDay: () -> Unit,
+    onClickFrozen: (DayProgress) -> Unit,
     modifier: Modifier = Modifier
         .fillMaxSize()
         .padding(horizontal = 20.dp),
@@ -136,7 +167,10 @@ private fun MapScreenContent(
                 icon = vectorResource(Res.drawable.ic_timer_keggle)
             )
         }
-        DaysLine()
+        DaysLine(
+            daysProgressWeek = daysProgressWeek,
+            onClickFrozen = onClickFrozen
+        )
 
         DaysMap(
             days = days,
@@ -184,12 +218,13 @@ private fun CardMap(
 
 @Composable
 private fun DaysLine(
+    daysProgressWeek: List<DayProgress>,
+    onClickFrozen: (DayProgress) -> Unit,
     modifier: Modifier = Modifier
         .fillMaxWidth()
         .height(60.dp),
 ) {
     val shape = RoundedCornerShape(15.dp)
-    val currentDay = 4
 
     Row(
         modifier = modifier
@@ -199,15 +234,10 @@ private fun DaysLine(
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        repeat(7) {
+        daysProgressWeek.forEach { dayProgress ->
             DaysLineItem(
-                number = (it + 1).toString(),
-                type = when {
-                    it + 1 < currentDay -> DaysLineItemType.CLOSE
-                    it + 1 == currentDay -> DaysLineItemType.CURRENT
-                    it + 1 > currentDay -> DaysLineItemType.FUTURE
-                    else -> DaysLineItemType.CLOSE
-                }
+                dayProgress = dayProgress,
+                onClickFrozen = onClickFrozen
             )
         }
     }
@@ -215,45 +245,124 @@ private fun DaysLine(
 
 @Composable
 private fun DaysLineItem(
-    number: String,
-    type: DaysLineItemType,
+    dayProgress: DayProgress,
+    onClickFrozen: (DayProgress) -> Unit,
     modifier: Modifier = Modifier.size(38.dp),
 ) {
-    if (type == DaysLineItemType.CURRENT) {
-        Box(
-            modifier = Modifier.size(38.dp, 52.dp),
-            contentAlignment = Alignment.TopCenter
-        ) {
-            Image(
-                modifier = Modifier.fillMaxSize(),
-                imageVector = vectorResource(Res.drawable.ic_current_day),
-                contentDescription = null
-            )
-
-            Text(
-                modifier = Modifier.padding(top = 8.dp),
-                text = number,
-                fontSize = 20.tdp,
-                fontWeight = FontWeight.SemiBold,
-                color = White
-            )
+    when (dayProgress.state) {
+        DayProgress.State.NONE -> {
+            Box(
+                modifier = modifier
+                    .clip(CircleShape)
+                    .background(
+                        color = Color.Transparent,
+                        shape = CircleShape
+                    )
+                    .run {
+                        if (dayProgress.type == DayProgress.Type.CURRENT) {
+                            border(
+                                border = BorderStroke(1.dp, MangoOrange),
+                                shape = CircleShape
+                            ).clickable { onClickFrozen(dayProgress) }
+                        } else this
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = dayProgress.dayOfMonth.toString(),
+                    fontSize = 20.tdp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MangoOrange
+                )
+            }
         }
-    } else {
-        Box(
-            modifier = modifier
-                .clip(CircleShape)
-                .background(
-                    color = if (type == DaysLineItemType.CLOSE) NeonGreen else Color.Transparent,
-                    shape = CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = number,
-                fontSize = 20.tdp,
-                fontWeight = FontWeight.SemiBold,
-                color = if (type == DaysLineItemType.CLOSE) White else MangoOrange
-            )
+
+        DayProgress.State.SKIPPED -> {
+            Box(
+                modifier = modifier
+                    .clip(CircleShape)
+                    .run {
+                        if (dayProgress.type == DayProgress.Type.PAST) {
+                            background(
+                                color = ScarletRed,
+                                shape = CircleShape
+                            )
+                        } else {
+                            background(
+                                color = Color.Transparent,
+                                shape = CircleShape
+                            )
+                        }
+                    }
+                    .run {
+                        if (dayProgress.type == DayProgress.Type.CURRENT) {
+                            background(
+                                color = Color.Transparent,
+                                shape = CircleShape
+                            ).border(
+                                border = BorderStroke(1.dp, MangoOrange),
+                                shape = CircleShape
+                            ).clickable { onClickFrozen(dayProgress) }
+                        } else this
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = dayProgress.dayOfMonth.toString(),
+                    fontSize = 20.tdp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (dayProgress.type == DayProgress.Type.PAST) White else MangoOrange
+                )
+            }
+        }
+
+        DayProgress.State.FROZEN -> {
+            Box(
+                modifier = Modifier.size(38.dp, 52.dp),
+                contentAlignment = Alignment.TopCenter
+            ) {
+                Image(
+                    modifier = Modifier.fillMaxSize(),
+                    imageVector = vectorResource(Res.drawable.ic_current_day),
+                    contentDescription = null
+                )
+
+                Text(
+                    modifier = Modifier.padding(top = 8.dp),
+                    text = dayProgress.dayOfMonth.toString(),
+                    fontSize = 20.tdp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = White
+                )
+            }
+        }
+
+        DayProgress.State.COMPLETED -> {
+            Box(
+                modifier = modifier
+                    .clip(CircleShape)
+                    .run {
+                        if (dayProgress.type == DayProgress.Type.CURRENT) {
+                            border(
+                                border = BorderStroke(1.dp, MangoOrange),
+                                shape = CircleShape
+                            ).clickable { onClickFrozen(dayProgress) }
+                        } else {
+                            background(
+                                color = NeonGreen,
+                                shape = CircleShape
+                            )
+                        }
+                    },
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = dayProgress.dayOfMonth.toString(),
+                    fontSize = 20.tdp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (dayProgress.type == DayProgress.Type.PAST) White else MangoOrange
+                )
+            }
         }
     }
 }

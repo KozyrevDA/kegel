@@ -23,6 +23,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import data.prefs.SharedPrefs
 import di.Koin.koinConfiguration
+import getLocalTime
 import getPlatform
 import org.koin.compose.KoinContext
 import org.koin.compose.koinInject
@@ -43,6 +44,10 @@ fun App(onHideNav: (Boolean) -> Unit = {}) {
         val currentRoute = remember { mutableStateOf(routeBottom.value) }
         var showBottomBar by remember { mutableStateOf(false) }
         var barsPadding by remember { mutableStateOf(true) }
+
+        LaunchedEffect(Unit) {
+            setFirstLaunchDate(sharedPrefs)
+        }
 
         LaunchedEffect(currentRoute.value) {
             showBottomBar = when (currentRoute.value) {
@@ -146,5 +151,11 @@ private fun initRoute(sharedPrefs: SharedPrefs): Any {
         AppNavDestinations.OnboardingScreenDestinations
     } else {
         AppNavDestinations.MapScreenDestinations
+    }
+}
+
+private fun setFirstLaunchDate(sharedPrefs: SharedPrefs) {
+    if (sharedPrefs.getFirstLaunchDate() == null) {
+        sharedPrefs.putFirstLaunchDate(getLocalTime().millis)
     }
 }

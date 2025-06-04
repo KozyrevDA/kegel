@@ -1,19 +1,46 @@
 package ui.screens.map
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import data.model.Day
+import data.model.DayProgress
 import data.repository.AppRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import utils.week.WeeksManager
 
-class MapViewModel(private val appRepository: AppRepository) : ViewModel() {
+//TODO добавить пропущенные недели
+
+class MapViewModel(
+    private val appRepository: AppRepository,
+    private val weeksManager: WeeksManager,
+) : ViewModel() {
     private val _days = MutableStateFlow(appRepository.getDaysList())
+    private val _daysProgressWeek = MutableStateFlow(appRepository.getDaysProgressCurrentWeek())
     val days = _days.asStateFlow()
+    val daysProgressWeek = _daysProgressWeek.asStateFlow()
+
+    init {
+        weeksManager.startMidnightObserver(viewModelScope) {
+            updateDaysProgressList()
+        }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        weeksManager.stopMidnightObserver()
+    }
 
     fun update() {
         updateDaysList()
         openNextDay()
-        generationNewDays()
+        generateNewDays()
+        updateDaysProgressList()
+    }
+
+    fun onClickFrozen(dayProgress: DayProgress) {
+        appRepository.upsert(dayProgress.copy(state = DayProgress.State.FROZEN))
+        updateDaysProgressList()
     }
 
     private fun updateDaysList() {
@@ -30,10 +57,14 @@ class MapViewModel(private val appRepository: AppRepository) : ViewModel() {
         }
     }
 
-    private fun generationNewDays() {
+    private fun generateNewDays() {
         if (_days.value.lastOrNull()?.state == Day.State.OPEN) {
-            appRepository.generationNewDays()
+            appRepository.generateNewDays()
             updateDaysList()
         }
+    }
+
+    private fun updateDaysProgressList() {
+        _daysProgressWeek.value = appRepository.getDaysProgressCurrentWeek()
     }
 }
