@@ -24,6 +24,7 @@ import androidx.navigation.compose.rememberNavController
 import data.prefs.SharedPrefs
 import di.Koin.koinConfiguration
 import getLocalTime
+import getNotificationsPlatform
 import getPlatform
 import org.koin.compose.KoinContext
 import org.koin.compose.koinInject
@@ -47,6 +48,7 @@ fun App(onHideNav: (Boolean) -> Unit = {}) {
 
         LaunchedEffect(Unit) {
             setFirstLaunchDate(sharedPrefs)
+            scheduleReminder()
         }
 
         LaunchedEffect(currentRoute.value) {
@@ -158,4 +160,8 @@ private fun setFirstLaunchDate(sharedPrefs: SharedPrefs) {
     if (sharedPrefs.getFirstLaunchDate() == null) {
         sharedPrefs.putFirstLaunchDate(getLocalTime().millis)
     }
+}
+
+private fun scheduleReminder() {
+    getNotificationsPlatform().scheduleReminder()
 }

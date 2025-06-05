@@ -34,6 +34,7 @@ kotlin {
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.accompanist.systemuicontroller)
+            implementation(libs.androidx.work.runtime.ktx)
 
             implementation(libs.koin.android)
 
@@ -64,6 +65,8 @@ kotlin {
 
             implementation(libs.sqldelight.coroutines.extensions)
             implementation(libs.okio)
+            implementation(project(":moko-permissions"))
+            implementation(project(":moko-permissions-compose"))
 
             //Lottie compose multi
             implementation(libs.compottie)

@@ -1,10 +1,13 @@
 package ui.screens.map
 
+import Platform
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import data.model.Day
 import data.model.DayProgress
 import data.repository.AppRepository
+import getNotificationsPlatform
+import getPlatform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import utils.week.MidnightManager
@@ -48,6 +51,7 @@ class MapViewModel(
     fun onClickFrozen(dayProgress: DayProgress) {
         appRepository.upsert(dayProgress.copy(state = DayProgress.State.FROZEN))
         updateDaysProgressList()
+        cancelTodayNotificationIOS()
     }
 
     private fun updateDaysList() {
@@ -85,5 +89,11 @@ class MapViewModel(
 
     private fun updateDaysProgressList() {
         _daysProgressWeek.value = appRepository.getDaysProgressCurrentWeek()
+    }
+
+    private fun cancelTodayNotificationIOS() {
+        if (getPlatform().name == Platform.Name.IOS) {
+            getNotificationsPlatform().cancelTodayNotificationIOS()
+        }
     }
 }

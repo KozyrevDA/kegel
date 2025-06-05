@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,13 +14,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
+import androidx.fragment.app.FragmentActivity
 import app.AndroidApp
 import app.App
 import app.Constants.VERSION_CODE_ANDROID_15
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import ui.theme.White
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private val ruStoreManager = AndroidApp.INSTANCE.ruStoreManager
 
     override fun onCreate(savedInstanceState: Bundle?) {

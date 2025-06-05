@@ -32,3 +32,5 @@ dependencyResolutionManagement {
 }
 
 include(":composeApp")
+include(":moko-permissions")
+include(":moko-permissions-compose")

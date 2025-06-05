@@ -136,4 +136,6 @@
     <string name="confirm_next_exercise">Вы уверены, что хотите перейти к следующему упражнению, не завершив текущее?</string>
     <string name="complete_previous_day">Завершите предыдущий день</string>
     <string name="freeze_day_question">Заморозить день?</string>
+    <string name="title_notification">🕖 Напоминание: не забудьте про тренировку сегодня!</string>
+    <string name="message_notification">Завершите упражнение, чтобы сохранить ваш прогресс.</string>
 </resources>

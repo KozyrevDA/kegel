@@ -1,11 +1,14 @@
 package ui.screens.training
 
+import Platform
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import data.model.Day
 import data.model.DayProgress
 import data.model.TrainingState
 import data.repository.AppRepository
+import getNotificationsPlatform
+import getPlatform
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -232,6 +235,7 @@ class TrainingViewModel(
                                 } else {
                                     trainingComplete(passTraining = trainingCurrent)
                                     dayProgressComplete()
+                                    cancelTodayNotificationIOS()
                                     copy(
                                         state = TrainingState.State.COMPLETE,
                                         prevState = TrainingState.State.REST
@@ -291,5 +295,11 @@ class TrainingViewModel(
             )
         }
         appRepository.upsert(dayProgressUpd)
+    }
+
+    private fun cancelTodayNotificationIOS() {
+        if (getPlatform().name == Platform.Name.IOS) {
+            getNotificationsPlatform().cancelTodayNotificationIOS()
+        }
     }
 }

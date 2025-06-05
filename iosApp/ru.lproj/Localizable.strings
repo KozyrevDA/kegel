@@ -1,0 +1,9 @@
+/* 
+  Localizable.strings
+  iosApp
+
+  Created by Ivan on 06.06.2025.
+  Copyright © 2025 orgName. All rights reserved.
+*/
+notification_title = "🕖 Напоминание: не забудьте про тренировку сегодня!";
+notification_body = "Завершите упражнение, чтобы сохранить ваш прогресс.";

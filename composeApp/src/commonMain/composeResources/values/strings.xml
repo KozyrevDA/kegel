@@ -135,4 +135,6 @@
     <string name="confirm_next_exercise">Are you sure you want to move to the next exercise without completing the current one?</string>
     <string name="complete_previous_day">Complete the previous day</string>
     <string name="freeze_day_question">Freeze day?</string>
+    <string name="title_notification">🕖 Reminder: Don’t forget your workout today!</string>
+    <string name="message_notification">Complete the exercise to save your progress.</string>
 </resources>
