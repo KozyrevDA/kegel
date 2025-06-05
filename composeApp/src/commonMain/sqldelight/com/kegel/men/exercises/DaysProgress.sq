@@ -3,12 +3,16 @@ CREATE TABLE IF NOT EXISTS days_progress(
      day_of_month INTEGER NOT NULL,
      month_number INTEGER NOT NULL,
      year INTEGER NOT NULL,
+     completed_days_ids TEXT NOT NULL,
      state TEXT NOT NULL
 );
 
 insertDayProgress:
 INSERT OR REPLACE INTO days_progress
-VALUES(?,?,?,?,?);
+VALUES(?,?,?,?,?,?);
+
+getDaysProgressList:
+SELECT * FROM days_progress;
 
 getDaysProgressListByMonth:
 SELECT * FROM days_progress WHERE month_number = ? AND year = ?;

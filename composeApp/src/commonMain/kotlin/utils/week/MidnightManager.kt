@@ -15,7 +15,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
-class WeeksManager {
+class MidnightManager {
     private var midnightJob: Job? = null
 
     fun startMidnightObserver(scope: CoroutineScope, onMidnight: () -> Unit) {

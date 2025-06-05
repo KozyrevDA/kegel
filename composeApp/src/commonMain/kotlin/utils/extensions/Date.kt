@@ -23,6 +23,21 @@ fun getCurrentWeekDates(): List<LocalDate> {
     }
 }
 
+/**
+ * Возвращает список дат для нужной недели.
+ * @param weekOffset 0 — текущая, -1 — предыдущая, 1 — следующая и т.д.
+ */
+fun getWeekDates(weekOffset: Int = 0): List<LocalDate> {
+    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val currentDayOfWeek = today.dayOfWeek.isoDayNumber
+    val mondayOfThisWeek = today.minus(currentDayOfWeek - 1, DateTimeUnit.DAY)
+    val mondayOfTargetWeek = mondayOfThisWeek.plus(weekOffset * 7, DateTimeUnit.DAY)
+
+    return (0..6).map { offset ->
+        mondayOfTargetWeek.plus(offset, DateTimeUnit.DAY)
+    }
+}
+
 fun List<DayProgress>.applyTypesForDayProgress(): List<DayProgress> {
     return map { dayProgress -> dayProgress.applyTypesForDayProgress() }
 }

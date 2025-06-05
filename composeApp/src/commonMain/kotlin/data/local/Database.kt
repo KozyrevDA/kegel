@@ -6,7 +6,9 @@ import data.local.entity.DayEntity
 import data.local.entity.DayProgressEntity
 import data.local.entity.OnboardingDataEntity
 import utils.extensions.toListInt
+import utils.extensions.toListString
 import utils.extensions.toStingSet
+import utils.extensions.toStringSet
 
 class Database(databaseDriverFactory: DatabaseDriverFactory) {
     private val database = AppDatabase(databaseDriverFactory.createDriver())
@@ -55,6 +57,7 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
             day_of_month = dayProgressEntity.dayOfMonth.toLong(),
             month_number = dayProgressEntity.monthNumber.toLong(),
             year = dayProgressEntity.year.toLong(),
+            completed_days_ids = dayProgressEntity.completedDaysIds.toStringSet(),
             state = dayProgressEntity.state
         )
     }
@@ -69,6 +72,11 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
 
     fun getDay(id: String): DayEntity {
         return daysQueries.getDay(id = id, mapper = ::mapDayEntity).executeAsOne()
+    }
+
+    fun getDaysProgressList(): List<DayProgressEntity> {
+        return daysProgressQueries.getDaysProgressList(mapper = ::mapDayProgressEntity)
+            .executeAsList()
     }
 
     fun getDaysProgressListByMonth(
@@ -173,6 +181,7 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
         dayOfMonth: Long,
         monthNumber: Long,
         year: Long,
+        completedDaysIds: String,
         state: String,
     ): DayProgressEntity {
         return DayProgressEntity(
@@ -180,6 +189,7 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
             dayOfMonth = dayOfMonth.toInt(),
             monthNumber = monthNumber.toInt(),
             year = year.toInt(),
+            completedDaysIds = completedDaysIds.toListString(),
             state = state
         )
     }

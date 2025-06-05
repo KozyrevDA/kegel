@@ -12,7 +12,7 @@ import ui.screens.onboarding.OnboardingViewModel
 import ui.screens.plan.CreatePlanViewModel
 import ui.screens.subscription.SubscriptionViewModel
 import ui.screens.training.TrainingViewModel
-import utils.week.WeeksManager
+import utils.week.MidnightManager
 
 object Koin {
     fun koinConfiguration() = koinApplication {
@@ -23,7 +23,7 @@ object Koin {
         single { SharedPrefs() }
         single { Database(getDatabaseDriverFactory()) }
         single { AppRepository(get(), get()) }
-        single { WeeksManager() }
+        single { MidnightManager() }
 
         viewModel { OnboardingViewModel(get()) }
         viewModel { MapViewModel(get(), get()) }

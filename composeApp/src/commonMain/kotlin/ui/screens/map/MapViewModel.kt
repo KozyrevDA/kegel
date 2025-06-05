@@ -7,34 +7,41 @@ import data.model.DayProgress
 import data.repository.AppRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import utils.week.WeeksManager
-
-//TODO добавить пропущенные недели
+import utils.week.MidnightManager
 
 class MapViewModel(
     private val appRepository: AppRepository,
-    private val weeksManager: WeeksManager,
+    private val midnightManager: MidnightManager,
 ) : ViewModel() {
     private val _days = MutableStateFlow(appRepository.getDaysList())
     private val _daysProgressWeek = MutableStateFlow(appRepository.getDaysProgressCurrentWeek())
+    private val _dayInRowCount = MutableStateFlow(appRepository.calcDayInRow())
+    private val _strength = MutableStateFlow(appRepository.calcStrength())
+    private val _duration = MutableStateFlow(appRepository.calcDurationMillis())
     val days = _days.asStateFlow()
     val daysProgressWeek = _daysProgressWeek.asStateFlow()
+    val dayInRowCount = _dayInRowCount.asStateFlow()
+    val strength = _strength.asStateFlow()
+    val duration = _duration.asStateFlow()
 
     init {
-        weeksManager.startMidnightObserver(viewModelScope) {
+        midnightManager.startMidnightObserver(viewModelScope) {
             updateDaysProgressList()
         }
     }
 
     override fun onCleared() {
         super.onCleared()
-        weeksManager.stopMidnightObserver()
+        midnightManager.stopMidnightObserver()
     }
 
     fun update() {
         updateDaysList()
         openNextDay()
         generateNewDays()
+        updateDayInRowCount()
+        updateStrength()
+        updateDuration()
         updateDaysProgressList()
     }
 
@@ -62,6 +69,18 @@ class MapViewModel(
             appRepository.generateNewDays()
             updateDaysList()
         }
+    }
+
+    private fun updateDayInRowCount() {
+        _dayInRowCount.value = appRepository.calcDayInRow()
+    }
+
+    private fun updateStrength() {
+        _strength.value = appRepository.calcStrength()
+    }
+
+    private fun updateDuration() {
+        _duration.value = appRepository.calcDurationMillis()
     }
 
     private fun updateDaysProgressList() {

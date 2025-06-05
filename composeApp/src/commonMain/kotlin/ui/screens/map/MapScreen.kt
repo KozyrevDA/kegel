@@ -88,6 +88,9 @@ fun MapScreen(
     val messageYesSnackbar = stringResource(Res.string.yes)
     val daysState by viewModel.days.collectAsState(Dispatchers.Main)
     val daysProgressWeekState by viewModel.daysProgressWeek.collectAsState(Dispatchers.Main)
+    val dayInRowCountState by viewModel.dayInRowCount.collectAsState(Dispatchers.Main)
+    val strengthState by viewModel.strength.collectAsState(Dispatchers.Main)
+    val durationState by viewModel.duration.collectAsState(Dispatchers.Main)
 
     LaunchedEffect(Unit) {
         viewModel.update()
@@ -96,6 +99,9 @@ fun MapScreen(
     MapScreenContent(
         days = daysState,
         daysProgressWeek = daysProgressWeekState,
+        dayInRowCount = dayInRowCountState,
+        strength = strengthState,
+        duration = durationState,
         onClick = { day ->
             snackbarHostState.currentSnackbarData?.dismiss()
             navigationActions.navigateToTrainingScreen(day.id)
@@ -131,6 +137,9 @@ fun MapScreen(
 private fun MapScreenContent(
     days: List<Day>,
     daysProgressWeek: List<DayProgress>,
+    dayInRowCount: Int,
+    strength: Int,
+    duration: Long,
     onClick: (Day) -> Unit,
     onClickCloseDay: () -> Unit,
     onClickFrozen: (DayProgress) -> Unit,
@@ -138,6 +147,8 @@ private fun MapScreenContent(
         .fillMaxSize()
         .padding(horizontal = 20.dp),
 ) {
+    val durationMinutes = duration / 60_000F
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -149,19 +160,19 @@ private fun MapScreenContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             CardMap(
-                value = "7",
+                value = dayInRowCount.toString(),
                 text = stringResource(Res.string.days_in_a_row),
                 color = SoftCream,
                 icon = vectorResource(Res.drawable.ic_flame_keggle)
             )
             CardMap(
-                value = "9",
+                value = strength.toString(),
                 text = stringResource(Res.string.strength),
                 color = LightPeriwinkle,
                 icon = vectorResource(Res.drawable.ic_power_keggle)
             )
             CardMap(
-                value = "3",
+                value = durationMinutes.toString(),
                 text = stringResource(Res.string.duration),
                 color = PaleBlue,
                 icon = vectorResource(Res.drawable.ic_timer_keggle)

@@ -25,6 +25,20 @@ class TrainingViewModel(
     val trainingState = _trainingState.asStateFlow()
     val day = _day.asStateFlow()
 
+    init {
+        if (_day.value.passTrainings.contains(trainingState.value.trainingCurrent)) {
+            _trainingState.value = _trainingState.value.run {
+                copy(
+                    state = TrainingState.State.COMPLETE,
+                    prevState = TrainingState.State.REST,
+                    trainingCurrent = trainingCurrent,
+                    repeatsCurrent = repeatsMax,
+                    timeCurrentMillis = 0L,
+                )
+            }
+        }
+    }
+
     fun onClickTrainingTimer() {
         when (_trainingState.value.state) {
             TrainingState.State.START -> initTraining()
@@ -267,7 +281,14 @@ class TrainingViewModel(
 
     private fun dayProgressComplete() {
         val dayProgressUpd = _dayProgress.value.run {
-            copy(state = DayProgress.State.COMPLETED)
+            val completedDaysIdsUpd = completedDaysIds.toMutableList()
+            if (!completedDaysIdsUpd.contains(_day.value.id)) {
+                completedDaysIdsUpd.add(_day.value.id)
+            }
+            copy(
+                state = DayProgress.State.COMPLETED,
+                completedDaysIds = completedDaysIdsUpd
+            )
         }
         appRepository.upsert(dayProgressUpd)
     }

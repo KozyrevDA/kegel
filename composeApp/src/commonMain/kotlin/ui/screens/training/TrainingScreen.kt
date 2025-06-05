@@ -117,16 +117,13 @@ fun TrainingScreen(
     val dayState by viewModel.day.collectAsState(Dispatchers.Main)
 
     TrainingScreenContent(
-        trainingName = when (trainingState.state) {
-            TrainingState.State.COMPLETE -> {
-                if (trainingState.trainingCurrent == trainingState.trainingMax) {
-                    stringResource(Res.string.completed_all)
-                } else {
-                    stringResource(Res.string.exercise_complete)
-                }
-            }
-
-            else -> when (trainingState.trainingCurrent) {
+        trainingName = if (
+            trainingState.state == TrainingState.State.COMPLETE &&
+            trainingState.trainingCurrent == trainingState.trainingMax
+        ) {
+            stringResource(Res.string.completed_all)
+        } else {
+            when (trainingState.trainingCurrent) {
                 1 -> stringResource(Res.string.exercise_1).plus(stringResource(Res.string.compression_hold))
                 2 -> stringResource(Res.string.exercise_2).plus(stringResource(Res.string.pulsing_compression))
                 3 -> stringResource(Res.string.exercise_3).plus(stringResource(Res.string.diagram_breathing))
@@ -285,40 +282,57 @@ private fun TrainingScreenContent(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(modifier = Modifier.fillMaxWidth()) {
+                if (
+                    trainingState.state == TrainingState.State.COMPLETE &&
+                    trainingState.prevState == TrainingState.State.REST
+                ) {
                     Text(
-                        modifier = Modifier.run {
-                            val isCurrentStateRest = trainingState.state == TrainingState.State.REST
-                            val isCurrentStatePauseAfterRest = trainingState.run {
-                                state == TrainingState.State.PAUSE && prevState == TrainingState.State.REST
-                            }
-                            val isComplete = trainingState.state == TrainingState.State.COMPLETE
-                            if (isCurrentStateRest || isCurrentStatePauseAfterRest || isComplete) {
-                                fillMaxWidth(.51F)
-                            } else {
-                                fillMaxWidth(.67F)
-                            }
-                        },
-                        text = when (trainingState.state) {
-                            TrainingState.State.WORK -> stringResource(Res.string.exercise_time)
-                            TrainingState.State.REST -> stringResource(Res.string.rest)
-                            else -> when (trainingState.prevState) {
-                                TrainingState.State.WORK -> stringResource(Res.string.exercise_time)
-                                TrainingState.State.REST -> stringResource(Res.string.rest)
-                                else -> stringResource(Res.string.exercise_time)
-                            }
-                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(6.dp),
+                        text = stringResource(Res.string.exercise_complete),
                         fontSize = titleTextSize,
                         fontWeight = FontWeight.SemiBold,
                         color = Color.Black,
-                        textAlign = TextAlign.End
+                        textAlign = TextAlign.Center
                     )
-                    Text(
-                        text = time,
-                        fontSize = titleTextSize,
-                        fontWeight = FontWeight.SemiBold,
-                        color = Color.Black
-                    )
+                } else {
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            modifier = Modifier.run {
+                                val isCurrentStateRest =
+                                    trainingState.state == TrainingState.State.REST
+                                val isCurrentStatePauseAfterRest = trainingState.run {
+                                    state == TrainingState.State.PAUSE && prevState == TrainingState.State.REST
+                                }
+                                val isComplete = trainingState.state == TrainingState.State.COMPLETE
+                                if (isCurrentStateRest || isCurrentStatePauseAfterRest || isComplete) {
+                                    fillMaxWidth(.51F)
+                                } else {
+                                    fillMaxWidth(.67F)
+                                }
+                            },
+                            text = when (trainingState.state) {
+                                TrainingState.State.WORK -> stringResource(Res.string.exercise_time)
+                                TrainingState.State.REST -> stringResource(Res.string.rest)
+                                else -> when (trainingState.prevState) {
+                                    TrainingState.State.WORK -> stringResource(Res.string.exercise_time)
+                                    TrainingState.State.REST -> stringResource(Res.string.rest)
+                                    else -> stringResource(Res.string.exercise_time)
+                                }
+                            },
+                            fontSize = titleTextSize,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.Black,
+                            textAlign = TextAlign.End
+                        )
+                        Text(
+                            text = time,
+                            fontSize = titleTextSize,
+                            fontWeight = FontWeight.SemiBold,
+                            color = Color.Black
+                        )
+                    }
                 }
 
                 Text(
