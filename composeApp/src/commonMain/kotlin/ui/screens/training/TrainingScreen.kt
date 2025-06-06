@@ -289,7 +289,7 @@ private fun TrainingScreenContent(
                     Text(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(6.dp),
+                            .padding(horizontal = 6.dp),
                         text = stringResource(Res.string.exercise_complete),
                         fontSize = titleTextSize,
                         fontWeight = FontWeight.SemiBold,
