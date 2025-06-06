@@ -201,6 +201,7 @@ class AppRepository(
     }
 
     private fun generateMissingDays() {
+        if (sharedPrefs.isFirstLaunchApp()) return
         val firstLaunchDateMillis: Long = sharedPrefs.getFirstLaunchDate() ?: return
         val firstLaunchDate = Instant.fromEpochMilliseconds(firstLaunchDateMillis)
             .toLocalDateTime(TimeZone.currentSystemDefault()).date
