@@ -147,7 +147,11 @@ private fun MapScreenContent(
         .fillMaxSize()
         .padding(horizontal = 20.dp),
 ) {
-    val durationMinutes = duration / 60_000F
+    val durationMinutes = if (duration == 0L) {
+        duration
+    } else {
+        duration / 60_000F
+    }
 
     Column(
         modifier = modifier,
@@ -220,7 +224,9 @@ private fun CardMap(
         )
 
         Text(
-            modifier = Modifier.align(Alignment.BottomCenter),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 2.dp),
             text = text,
             fontSize = 13.tdp
         )
