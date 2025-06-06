@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -45,13 +47,16 @@ import androidx.compose.ui.unit.dp
 import data.model.ReviewUser
 import kegel_multi.composeapp.generated.resources.Res
 import kegel_multi.composeapp.generated.resources.after
-import kegel_multi.composeapp.generated.resources.arnold
+import kegel_multi.composeapp.generated.resources.bad_habit_1
+import kegel_multi.composeapp.generated.resources.bad_habit_2
+import kegel_multi.composeapp.generated.resources.bad_habit_3
 import kegel_multi.composeapp.generated.resources.bad_habits_warning
 import kegel_multi.composeapp.generated.resources.before
 import kegel_multi.composeapp.generated.resources.breathing
 import kegel_multi.composeapp.generated.resources.breathing_benefits
 import kegel_multi.composeapp.generated.resources.breathing_exercises
 import kegel_multi.composeapp.generated.resources.challenges
+import kegel_multi.composeapp.generated.resources.dr_kegel
 import kegel_multi.composeapp.generated.resources.fitness
 import kegel_multi.composeapp.generated.resources.fitness_benefits
 import kegel_multi.composeapp.generated.resources.fitness_exercises
@@ -86,13 +91,14 @@ import kegel_multi.composeapp.generated.resources.review_author_2
 import kegel_multi.composeapp.generated.resources.review_author_3
 import kegel_multi.composeapp.generated.resources.review_author_4
 import kegel_multi.composeapp.generated.resources.review_author_5
+import kegel_multi.composeapp.generated.resources.reviewer_1
+import kegel_multi.composeapp.generated.resources.reviewer_2
+import kegel_multi.composeapp.generated.resources.reviewer_3
+import kegel_multi.composeapp.generated.resources.reviewer_4
+import kegel_multi.composeapp.generated.resources.reviewer_5
 import kegel_multi.composeapp.generated.resources.science_based_tips
 import kegel_multi.composeapp.generated.resources.sex_health_tips
 import kegel_multi.composeapp.generated.resources.six_months
-import kegel_multi.composeapp.generated.resources.sub_arnold
-import kegel_multi.composeapp.generated.resources.sub_preview_1
-import kegel_multi.composeapp.generated.resources.sub_preview_2
-import kegel_multi.composeapp.generated.resources.sub_preview_3
 import kegel_multi.composeapp.generated.resources.tips_challenges
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -209,70 +215,83 @@ private fun SubscriptionScreenContent(
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            Column(
-                modifier = Modifier.weight(1F),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Image(
-                    modifier = Modifier.fillMaxWidth(),
-                    painter = painterResource(Res.drawable.plan_kegel),
-                    contentScale = ContentScale.Crop,
-                    contentDescription = null
-                )
+            val shape = RoundedCornerShape(12.dp)
 
-                Spacer(modifier = Modifier.height(10.dp))
+            item {
+                Column(
+                    modifier = Modifier,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Image(
+                        modifier = Modifier
+                            .size(165.dp, 100.dp)
+                            .clip(shape),
+                        painter = painterResource(Res.drawable.plan_kegel),
+                        contentScale = ContentScale.Crop,
+                        contentDescription = null
+                    )
 
-                Text(
-                    text = stringResource(Res.string.kegel),
-                    fontSize = 16.tdp,
-                    fontWeight = FontWeight.SemiBold
-                )
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Text(
+                        text = stringResource(Res.string.kegel),
+                        fontSize = 16.tdp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
 
-            Column(
-                modifier = Modifier.weight(1F),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Image(
-                    modifier = Modifier.fillMaxWidth(),
-                    painter = painterResource(Res.drawable.plan_fitness),
-                    contentScale = ContentScale.Crop,
-                    contentDescription = null
-                )
+            item {
+                Column(
+                    modifier = Modifier,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Image(
+                        modifier = Modifier
+                            .size(165.dp, 100.dp)
+                            .clip(shape),
+                        painter = painterResource(Res.drawable.plan_fitness),
+                        contentScale = ContentScale.Crop,
+                        contentDescription = null
+                    )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                Text(
-                    text = stringResource(Res.string.fitness),
-                    fontSize = 16.tdp,
-                    fontWeight = FontWeight.SemiBold
-                )
+                    Text(
+                        text = stringResource(Res.string.fitness),
+                        fontSize = 16.tdp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
 
-            Column(
-                modifier = Modifier.weight(1F),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Image(
-                    modifier = Modifier.fillMaxWidth(),
-                    painter = painterResource(Res.drawable.plan_breath),
-                    contentScale = ContentScale.Crop,
-                    contentDescription = null
-                )
+            item {
+                Column(
+                    modifier = Modifier,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Image(
+                        modifier = Modifier
+                            .size(165.dp, 100.dp)
+                            .clip(shape),
+                        painter = painterResource(Res.drawable.plan_breath),
+                        contentScale = ContentScale.Crop,
+                        contentDescription = null
+                    )
 
-                Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
-                Text(
-                    text = stringResource(Res.string.breathing),
-                    fontSize = 16.tdp,
-                    fontWeight = FontWeight.SemiBold
-                )
+                    Text(
+                        text = stringResource(Res.string.breathing),
+                        fontSize = 16.tdp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
             }
         }
 
@@ -305,31 +324,7 @@ private fun SubscriptionScreenContent(
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp),
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Image(
-                modifier = Modifier.weight(1F),
-                painter = painterResource(Res.drawable.sub_preview_1),
-                contentScale = ContentScale.Crop,
-                contentDescription = null
-            )
-            Image(
-                modifier = Modifier.weight(1F),
-                painter = painterResource(Res.drawable.sub_preview_2),
-                contentScale = ContentScale.Crop,
-                contentDescription = null
-            )
-            Image(
-                modifier = Modifier.weight(1F),
-                painter = painterResource(Res.drawable.sub_preview_3),
-                contentScale = ContentScale.Crop,
-                contentDescription = null
-            )
-        }
+        BadHabitsRow()
 
         Spacer(modifier = Modifier.height(30.dp))
 
@@ -481,6 +476,8 @@ private fun SubDescRow(
             contentDescription = null
         )
 
+        Spacer(modifier = Modifier.width(4.dp))
+
         Text(
             modifier = Modifier.padding(vertical = 8.dp),
             text = text,
@@ -510,12 +507,16 @@ private fun KegleDescPanel(
         Spacer(modifier = Modifier.height(8.dp))
 
         Image(
-            painter = painterResource(Res.drawable.sub_arnold),
+            modifier = Modifier
+                .size(140.dp)
+                .clip(CircleShape),
+            painter = painterResource(Res.drawable.dr_kegel),
+            contentScale = ContentScale.Crop,
             contentDescription = null
         )
 
         Text(
-            text = stringResource(Res.string.arnold),
+            text = stringResource(Res.string.dr_kegel),
             fontSize = 16.tdp,
             fontWeight = FontWeight.Medium
         )
@@ -570,7 +571,15 @@ private fun ReviewsUsersRow(
                         },
                     name = card.name,
                     text = card.text,
-                    stars = card.stars
+                    stars = card.stars,
+                    painter = when (index) {
+                        0 -> painterResource(Res.drawable.reviewer_1)
+                        1 -> painterResource(Res.drawable.reviewer_2)
+                        2 -> painterResource(Res.drawable.reviewer_3)
+                        3 -> painterResource(Res.drawable.reviewer_4)
+                        4 -> painterResource(Res.drawable.reviewer_5)
+                        else -> painterResource(Res.drawable.reviewer_1)
+                    }
                 )
             }
         }
@@ -582,6 +591,7 @@ private fun ReviewUserCard(
     name: String,
     text: String,
     stars: Int,
+    painter: Painter,
     modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
     val shape = RoundedCornerShape(18.dp)
@@ -598,7 +608,11 @@ private fun ReviewUserCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
-                    painter = painterResource(Res.drawable.sub_arnold),
+                    modifier = Modifier
+                        .size(64.dp)
+                        .clip(CircleShape),
+                    painter = painter,
+                    contentScale = ContentScale.Crop,
                     contentDescription = null
                 )
 
@@ -618,15 +632,20 @@ private fun ReviewUserCard(
                 fontWeight = FontWeight.Medium
             )
 
-            Spacer(modifier = Modifier.height(5.dp))
+            Spacer(modifier = Modifier.height(33.dp))
+        }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                repeat(stars) {
-                    Image(
-                        imageVector = vectorResource(Res.drawable.ic_star_kegle),
-                        contentDescription = null
-                    )
-                }
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            repeat(stars) {
+                Image(
+                    imageVector = vectorResource(Res.drawable.ic_star_kegle),
+                    contentDescription = null
+                )
             }
         }
     }
@@ -749,6 +768,39 @@ private fun PlanItemRow(
             lineHeight = 11.tdp
         )
     }
+}
+
+
+@Composable
+private fun BadHabitsRow(modifier: Modifier = Modifier.fillMaxWidth()) {
+    LazyRow(
+        modifier = modifier,
+        contentPadding = PaddingValues(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        item {
+            BadHabitsItem(painter = painterResource(Res.drawable.bad_habit_1))
+        }
+        item {
+            BadHabitsItem(painter = painterResource(Res.drawable.bad_habit_2))
+        }
+        item {
+            BadHabitsItem(painter = painterResource(Res.drawable.bad_habit_3))
+        }
+    }
+}
+
+@Composable
+private fun BadHabitsItem(
+    painter: Painter,
+    modifier: Modifier = Modifier.size(122.dp),
+) {
+    Image(
+        modifier = modifier.clip(RoundedCornerShape(12.dp)),
+        painter = painter,
+        contentScale = ContentScale.Crop,
+        contentDescription = null
+    )
 }
 
 @Composable

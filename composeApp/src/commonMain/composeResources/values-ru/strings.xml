@@ -138,4 +138,5 @@
     <string name="freeze_day_question">Заморозить день?</string>
     <string name="title_notification">🕖 Напоминание: не забудьте про тренировку сегодня!</string>
     <string name="message_notification">Завершите упражнение, чтобы сохранить ваш прогресс.</string>
+    <string name="dr_kegel">Доктор Кегель</string>
 </resources>

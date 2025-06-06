@@ -124,9 +124,11 @@ private fun AppContent(
                     routeBottom.value = route
 
                     when (routeBottom.value) {
-                        AppNavDestinations.MapScreenDestinations -> navigationActions.navigateToOnboardingScreen()
-                        AppNavDestinations.CreatePlanScreenDestinations -> navigationActions.navigateToCreatePlanScreen()
-                        AppNavDestinations.SubscriptionScreenDestinations -> navigationActions.navigateToSubscriptionScreen()
+                        AppNavDestinations.MapScreenDestinations -> navigationActions.navigateToMapScreen()
+                        AppNavDestinations.CreatePlanScreenDestinations -> {}
+                        AppNavDestinations.SubscriptionScreenDestinations -> {
+                            navigationActions.navigateToSubscriptionScreen()
+                        }
                     }
                 }
             )
