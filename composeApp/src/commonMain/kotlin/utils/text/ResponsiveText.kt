@@ -29,6 +29,7 @@ fun ResponsiveText(
     targetTextSizeHeight: TextUnit = style.fontSize,
     maxLines: Int = 1,
     fontSize: (TextUnit) -> Unit = {},
+    drawContent: (Boolean) -> Unit = {},
 ) {
     val platform = getPlatform().name
     var textSize by remember { mutableStateOf(targetTextSizeHeight) }
@@ -38,6 +39,7 @@ fun ResponsiveText(
         modifier = modifier.drawWithContent {
             if (shouldDraw) {
                 drawContent()
+                drawContent(true)
             }
         },
         text = text,

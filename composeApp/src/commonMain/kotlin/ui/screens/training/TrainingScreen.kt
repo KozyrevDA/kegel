@@ -199,6 +199,7 @@ private fun TrainingScreenContent(
         modifier = modifier,
         contentAlignment = Alignment.Center
     ) {
+        val coroutineScope = rememberCoroutineScope()
         val scrollState = rememberScrollState()
         val density = LocalDensity.current
         val maxHeight = maxHeight
@@ -218,11 +219,6 @@ private fun TrainingScreenContent(
 
         LaunchedEffect(lottie) {
             lottie?.let { bytesLottie = Res.readBytes("files/$it.json") }
-        }
-
-        LaunchedEffect(Unit) {
-            delay(900)
-            plugVisibility = false
         }
 
         Image(
@@ -267,7 +263,13 @@ private fun TrainingScreenContent(
                 style = TextStyle(fontWeight = FontWeight.SemiBold),
                 targetTextSizeHeight = (maxHeight * .05F).value.toDouble().tdp,
                 color = Color.Black,
-                fontSize = { titleTextSize = it }
+                fontSize = { titleTextSize = it },
+                drawContent = {
+                    coroutineScope.launch {
+                        delay(500L)
+                        plugVisibility = !it
+                    }
+                }
             )
 
             Lottie(
