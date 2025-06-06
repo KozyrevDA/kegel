@@ -1,10 +1,12 @@
 package data.local
 
 import DatabaseDriverFactory
+import Platform
 import com.kegel.men.exercises.AppDatabase
 import data.local.entity.DayEntity
 import data.local.entity.DayProgressEntity
 import data.local.entity.OnboardingDataEntity
+import getPlatform
 import utils.extensions.toListInt
 import utils.extensions.toListString
 import utils.extensions.toStingSet
@@ -111,7 +113,11 @@ class Database(databaseDriverFactory: DatabaseDriverFactory) {
     }
 
     fun isEmptyDayProgressTable(): Boolean {
-        return (database.daysProgressQueries.countAll().executeAsOneOrNull() ?: 0L) == 0L
+        val result = database.daysProgressQueries.countAll().executeAsOneOrNull()
+        return when (getPlatform().name) {
+            Platform.Name.ANDROID -> (result ?: 0L) == 0L
+            Platform.Name.IOS -> (result ?: 1L) == 1L
+        }
     }
 
     private fun mapOnboardingDataEntity(
