@@ -4,7 +4,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -13,9 +12,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -24,7 +30,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import kegel_multi.composeapp.generated.resources.Res
 import kegel_multi.composeapp.generated.resources.develop_science
-import kegel_multi.composeapp.generated.resources.ic_main
+import kegel_multi.composeapp.generated.resources.many_men
 import kegel_multi.composeapp.generated.resources.more_five_million_part1
 import kegel_multi.composeapp.generated.resources.more_five_million_part2
 import kegel_multi.composeapp.generated.resources.more_five_million_part3
@@ -35,9 +41,14 @@ import utils.extensions.tdp
 
 @Composable
 fun Page3(onNextPage: () -> Unit) {
+    val density = LocalDensity.current
+    var paddingBottom by remember { mutableStateOf(0.dp) }
+
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = paddingBottom + 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
@@ -71,8 +82,9 @@ fun Page3(onNextPage: () -> Unit) {
             Image(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1F),
-                painter = painterResource(Res.drawable.ic_main),
+                    .weight(1F),
+                painter = painterResource(Res.drawable.many_men),
+                contentScale = ContentScale.Fit,
                 contentDescription = null
             )
         }
@@ -81,7 +93,10 @@ fun Page3(onNextPage: () -> Unit) {
             modifier = Modifier
                 .padding(12.dp)
                 .size(320.dp, 55.dp)
-                .align(Alignment.BottomCenter),
+                .align(Alignment.BottomCenter)
+                .onGloballyPositioned { coord ->
+                    paddingBottom = with(density) { coord.size.height.toDp() + 12.dp }
+                },
             onClick = onNextPage
         )
     }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -38,8 +40,12 @@ import kegel_multi.composeapp.generated.resources.goal_harder_erections
 import kegel_multi.composeapp.generated.resources.goal_longer_sex
 import kegel_multi.composeapp.generated.resources.goal_stronger_orgasms
 import kegel_multi.composeapp.generated.resources.have_account
+import kegel_multi.composeapp.generated.resources.health_line
 import kegel_multi.composeapp.generated.resources.ic_main
 import kegel_multi.composeapp.generated.resources.kegel_recommender
+import kegel_multi.composeapp.generated.resources.mayo_clinic
+import kegel_multi.composeapp.generated.resources.men_health
+import kegel_multi.composeapp.generated.resources.nhs
 import kegel_multi.composeapp.generated.resources.start_with_u_goal
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -80,14 +86,10 @@ fun Page0(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                repeat(4) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1F)
-                            .height(52.dp)
-                            .background(Color.Gray)
-                    )
-                }
+                LogoClinic(painter = painterResource(Res.drawable.nhs))
+                LogoClinic(painter = painterResource(Res.drawable.men_health))
+                LogoClinic(painter = painterResource(Res.drawable.mayo_clinic))
+                LogoClinic(painter = painterResource(Res.drawable.health_line))
             }
 
             Text(
@@ -179,4 +181,16 @@ fun Page0(
             }
         }
     }
+}
+
+@Composable
+private fun RowScope.LogoClinic(painter: Painter) {
+    Image(
+        painter = painter,
+        contentDescription = null,
+        modifier = Modifier
+            .weight(1F)
+            .height(52.dp)
+            .background(MaterialTheme.colorScheme.background)
+    )
 }

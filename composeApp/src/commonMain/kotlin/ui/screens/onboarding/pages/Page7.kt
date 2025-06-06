@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -21,6 +22,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -45,6 +49,8 @@ import utils.extensions.tdp
 @Composable
 fun Page7(onNextPage: (result: Int) -> Unit) {
     val coroutineScope = rememberCoroutineScope()
+    val density = LocalDensity.current
+    var paddingBottom by remember { mutableStateOf(0.dp) }
     val permissionFactory = rememberPermissionsControllerFactory()
     val permissionController = remember(permissionFactory) {
         permissionFactory.createPermissionsController()
@@ -60,12 +66,16 @@ fun Page7(onNextPage: (result: Int) -> Unit) {
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = paddingBottom + 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(30.dp)
         ) {
             Image(
+                modifier = Modifier.size(300.dp, 237.dp),
                 painter = painterResource(Res.drawable.onb_notifications),
+                contentScale = ContentScale.Fit,
                 contentDescription = null
             )
 
@@ -91,7 +101,11 @@ fun Page7(onNextPage: (result: Int) -> Unit) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .align(Alignment.BottomCenter),
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 12.dp)
+                .onGloballyPositioned { coord ->
+                    paddingBottom = with(density) { coord.size.height.toDp() + 12.dp }
+                },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Button(
