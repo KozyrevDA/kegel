@@ -170,7 +170,7 @@ class AppRepository(
     fun calcStrength(): Int {
         val dayInRow = calcDayInRow()
         val daysSinceInstall = daysSinceInstall()
-        val trainingState = TrainingState.defaultDebug() //TODO test
+        val trainingState = TrainingState.default()
         val daysProgressList = getLast7DaysProgress()
         val passTrainingCount = daysProgressList.sumOf { dayProgress ->
             dayProgress.completedDaysIds.sumOf { id ->
@@ -187,7 +187,7 @@ class AppRepository(
     }
 
     fun calcDurationMillis(): Long {
-        val trainingState = TrainingState.defaultDebug() //TODO test
+        val trainingState = TrainingState.default()
         val daysProgressList = getDaysProgressList()
         val passTrainingCount = daysProgressList.sumOf { dayProgress ->
             dayProgress.completedDaysIds.sumOf { id ->

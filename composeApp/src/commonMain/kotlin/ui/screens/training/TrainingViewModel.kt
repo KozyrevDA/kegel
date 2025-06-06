@@ -22,7 +22,7 @@ class TrainingViewModel(
     id: String,
 ) : ViewModel() {
     private var trainingJob: Job? = null
-    private val _trainingState = MutableStateFlow(TrainingState.defaultDebug()) //TODO test
+    private val _trainingState = MutableStateFlow(TrainingState.default())
     private val _day = MutableStateFlow(appRepository.getDay(id))
     private val _dayProgress = MutableStateFlow(appRepository.getDayProgressCurrent())
     val trainingState = _trainingState.asStateFlow()
