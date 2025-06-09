@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">kegel-multi</string>
+    <string name="app_name" translatable="false">Kegel</string>
     <string name="channel_notification_name" translatable="false">Notification</string>
     <string name="channel_notification_desc" translatable="false">Push notification channel</string>
     <string name="title_notification">🕖 Reminder: Don’t forget your workout today!</string>

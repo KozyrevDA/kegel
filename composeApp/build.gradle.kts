@@ -8,6 +8,9 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.sqldelight)
+    alias(libs.plugins.googleServices)
+    alias(libs.plugins.firebaseCrashlytics)
+    alias(libs.plugins.kotlinCocoapods)
 }
 
 kotlin {
@@ -26,6 +29,42 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
             isStatic = true
+        }
+    }
+
+    cocoapods {
+        version = "1.15.2"
+        summary = "CocoaPods library"
+        homepage = "https://github.com/JetBrains/kotlin"
+        ios.deploymentTarget = "15.0"
+
+        pod("FirebaseCore") {
+            version = "11.3.0"
+            extraOpts += listOf("-compiler-option", "-fmodules")
+        }
+        pod("FirebaseCoreExtension") {
+            version = "11.3.0"
+            extraOpts += listOf("-compiler-option", "-fmodules")
+        }
+        pod("FirebaseCoreInternal") {
+            version = "11.3.0"
+            extraOpts += listOf("-compiler-option", "-fmodules")
+        }
+        pod("FirebaseInstallations") {
+            version = "11.3.0"
+            extraOpts += listOf("-compiler-option", "-fmodules")
+        }
+        pod("FirebaseAnalytics") {
+            version = "11.3.0"
+            extraOpts += listOf("-compiler-option", "-fmodules")
+        }
+        pod("FirebaseCrashlytics") {
+            version = "11.3.0"
+            extraOpts += listOf("-compiler-option", "-fmodules")
+        }
+        pod("FirebaseMessaging") {
+            version = "11.3.0"
+            extraOpts += listOf("-compiler-option", "-fmodules")
         }
     }
 
@@ -73,6 +112,9 @@ kotlin {
 
             //Datetime
             implementation(libs.kotlinx.datetime)
+
+            //Crashlytics
+            implementation(libs.crashlytics)
         }
         iosMain.dependencies {
             implementation(libs.stately.common)
@@ -98,7 +140,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
-        versionName = "1.0"
+        versionName = "0.0.2"
     }
     buildFeatures {
         buildConfig = true
@@ -109,7 +151,7 @@ android {
         }
     }
     buildTypes {
-        getByName("release") {
+        getByName("debug") {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -129,8 +171,15 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
-}
 
-dependencies {
-    debugImplementation(compose.uiTooling)
+    dependencies {
+        //Firebase
+        implementation(platform("com.google.firebase:firebase-bom:32.8.0"))
+        implementation("com.google.firebase:firebase-analytics")
+        implementation("com.google.firebase:firebase-crashlytics")
+        implementation("com.google.firebase:firebase-config")
+        implementation("com.google.firebase:firebase-messaging")
+        implementation("com.google.android.gms:play-services-base:18.3.0")
+        debugImplementation(compose.uiTooling)
+    }
 }

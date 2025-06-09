@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "227390379257",
+    "project_id": "kegel-6e2bb",
+    "storage_bucket": "kegel-6e2bb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:227390379257:android:936b1b98ea09fc30ab3e28",
+        "android_client_info": {
+          "package_name": "com.kegel.men.exercises"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJsOJFwphs08rQU9vFa9MU60R8s96MMB0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

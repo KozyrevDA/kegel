@@ -23,6 +23,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import data.prefs.SharedPrefs
 import di.Koin.koinConfiguration
+import getFirebaseKMP
 import getLocalTime
 import getNotificationsPlatform
 import getPlatform
@@ -45,6 +46,8 @@ fun App(onHideNav: (Boolean) -> Unit = {}) {
         val currentRoute = remember { mutableStateOf(routeBottom.value) }
         var showBottomBar by remember { mutableStateOf(false) }
         var barsPadding by remember { mutableStateOf(true) }
+
+        openApp()
 
         LaunchedEffect(Unit) {
             setFirstLaunchDate(sharedPrefs)
@@ -166,4 +169,14 @@ private fun setFirstLaunchDate(sharedPrefs: SharedPrefs) {
 
 private fun scheduleReminder() {
     getNotificationsPlatform().scheduleReminder()
+}
+
+@Composable
+private fun openApp() {
+    var openApp by remember { mutableStateOf(true) }
+
+    if (openApp) {
+        openApp = false
+        getFirebaseKMP().initialize()
+    }
 }
