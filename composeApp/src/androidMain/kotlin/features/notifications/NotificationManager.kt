@@ -33,8 +33,8 @@ class NotificationManager(private val appContext: Context) {
         channelId: String,
         title: String,
         message: String,
-        smallIcon: Int = R.drawable.ic_launcher_foreground, //TODO need icon
-        largeIcon: Int = R.drawable.ic_launcher_foreground, //TODO need icon
+        smallIcon: Int = R.drawable.baseline_notifications_24,
+        largeIcon: Int = R.drawable.baseline_notifications_24,
         priority: Int = NotificationCompat.PRIORITY_HIGH,
         contentPendingIntent: PendingIntent,
         fullScreenIntent: PendingIntent? = null,

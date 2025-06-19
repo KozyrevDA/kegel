@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.LinkAnnotation
@@ -34,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import kegel_multi.composeapp.generated.resources.Res
+import kegel_multi.composeapp.generated.resources.app_icon
 import kegel_multi.composeapp.generated.resources.enter
 import kegel_multi.composeapp.generated.resources.go
 import kegel_multi.composeapp.generated.resources.goal_harder_erections
@@ -41,7 +44,6 @@ import kegel_multi.composeapp.generated.resources.goal_longer_sex
 import kegel_multi.composeapp.generated.resources.goal_stronger_orgasms
 import kegel_multi.composeapp.generated.resources.have_account
 import kegel_multi.composeapp.generated.resources.health_line
-import kegel_multi.composeapp.generated.resources.ic_main
 import kegel_multi.composeapp.generated.resources.kegel_recommender
 import kegel_multi.composeapp.generated.resources.mayo_clinic
 import kegel_multi.composeapp.generated.resources.men_health
@@ -66,9 +68,9 @@ fun Page0(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
-            //TODO change Res to icon app
             Image(
-                painter = painterResource(Res.drawable.ic_main),
+                modifier = Modifier.clip(CircleShape),
+                painter = painterResource(Res.drawable.app_icon),
                 contentDescription = null
             )
 
