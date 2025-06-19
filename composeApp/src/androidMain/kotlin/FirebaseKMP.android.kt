@@ -7,16 +7,14 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.ktx.Firebase
+import com.kegel.men.exercises.BuildConfig
 
 class AndroidFirebaseKMP(private val appContext: Context) : FirebaseKMP {
     override fun initialize() {
         with(appContext) {
             FirebaseApp.initializeApp(this)
-            /*FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(!BuildConfig.DEBUG)
-            FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(!BuildConfig.DEBUG)*/
-            //TODO fore TEST. Remove in release
-            FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(true)
-            FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true)
+            FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(!BuildConfig.DEBUG)
+            FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(!BuildConfig.DEBUG)
             enableCrashlytics()
         }
     }
