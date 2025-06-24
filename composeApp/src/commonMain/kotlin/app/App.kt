@@ -36,7 +36,10 @@ import ui.navigation.AppNavigationActions
 import ui.theme.KegelTheme
 
 @Composable
-fun App(onHideNav: (Boolean) -> Unit = {}) {
+fun App(
+    onHideNav: (Boolean) -> Unit = {},
+    onClickSubRuStore: (selected: Int) -> Unit = {},
+) {
     KoinContext(context = koinConfiguration()) {
         val firebaseKMP: FirebaseKMP = koinInject()
         val sharedPrefs: SharedPrefs = koinInject()
@@ -74,6 +77,12 @@ fun App(onHideNav: (Boolean) -> Unit = {}) {
                 AppNavDestinations.TrainingScreenDestinations -> false
                 else -> true
             }
+
+            routeBottom.value = when (currentRoute.value) {
+                AppNavDestinations.MapScreenDestinations -> AppNavDestinations.MapScreenDestinations
+                AppNavDestinations.SubscriptionScreenDestinations -> AppNavDestinations.SubscriptionScreenDestinations
+                else -> routeBottom.value
+            }
         }
 
         KegelTheme {
@@ -85,7 +94,8 @@ fun App(onHideNav: (Boolean) -> Unit = {}) {
                     heightBottomBarInPx = heightBottomBarInPx,
                     currentRoute = currentRoute,
                     showBottomBar = showBottomBar,
-                    barsPadding = barsPadding
+                    barsPadding = barsPadding,
+                    onClickSubRuStore = onClickSubRuStore
                 )
             }
         }
@@ -101,6 +111,7 @@ private fun AppContent(
     currentRoute: MutableState<Any>,
     showBottomBar: Boolean,
     barsPadding: Boolean,
+    onClickSubRuStore: (selected: Int) -> Unit = {},
 ) {
     val initialRoute = remember { routeBottom.value }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -150,6 +161,7 @@ private fun AppContent(
             startDestination = initialRoute,
             snackbarHostState = snackbarHostState,
             onCurrentRoute = { currentRoute.value = it },
+            onClickSubRuStore = onClickSubRuStore
         )
     }
 }

@@ -81,6 +81,8 @@
     <string name="science_based_tips">С советами, основанными на научных&#10;исследованиях, вы сможете улучшить свою&#10;производительность, лучше узнать своего&#10;партнера и оживить свою сексуальную жизнь.</string>
     <string name="one_month">1 Месяц</string>
     <string name="six_months">6 Месяцев</string>
+    <string name="forever">Навсегда</string>
+    <string name="rub"> руб.</string>
     <string name="personal_program_created">Создана ваша личная программа упражнений&#10;Кегеля, фитнеса и дыхания.</string>
     <string name="kegel_beginner_plan">Программа упражнений Кегеля (начинающий&#10;уровень) была создана с 3 занятиями в день&#10;для каждого уровня. Мы рекомендуем&#10;выполнять как минимум 2 занятия ежедневно.</string>
     <string name="fitness_benefits">Сильные мышцы живота и ног увеличивают&#10;сексуальное желание и производительность.&#10;Фитнес-упражнения (начинающий уровень)&#10;для укрепления этих групп мышц добавлены&#10;в вашу программу.</string>
@@ -139,4 +141,10 @@
     <string name="title_notification">🕖 Напоминание: не забудьте про тренировку сегодня!</string>
     <string name="message_notification">Завершите упражнение, чтобы сохранить ваш прогресс.</string>
     <string name="dr_kegel">Доктор Кегель</string>
+    <plurals name="days_for">
+        <item quantity="one">%1$d день\nза</item>
+        <item quantity="few">%1$d дня\nза</item>
+        <item quantity="many">%1$d дней\nза</item>
+        <item quantity="other">%1$d дней\nза</item>
+    </plurals>
 </resources>

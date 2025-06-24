@@ -1,5 +1,9 @@
 package com.kegel.men.exercises
 
+import AndroidRuStoreProvider
+import PURCHASE_FOREVER_ID_RU_STORE
+import PURCHASE_SUB_MONTH_ID_RU_STORE
+import PURCHASE_SUB_YEAR_ID_RU_STORE
 import android.content.Intent
 import android.graphics.Color
 import android.os.Build
@@ -15,10 +19,12 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import app.AndroidApp
 import app.App
 import app.Constants.VERSION_CODE_ANDROID_15
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
+import kotlinx.coroutines.launch
 import ui.theme.White
 
 class MainActivity : FragmentActivity() {
@@ -35,7 +41,17 @@ class MainActivity : FragmentActivity() {
         setContent {
             ApplyUiColors()
             KeepScreenOn()
-            App(onHideNav = ::manageBottomNav)
+            App(
+                onHideNav = ::manageBottomNav,
+                onClickSubRuStore = ::initSubRuStore
+            )
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch {
+            checkSubscribeRuStore()
         }
     }
 
@@ -125,5 +141,42 @@ class MainActivity : FragmentActivity() {
                 sysUiController.setNavigationBarColor(color = White, darkIcons = true)
             }
         }
+    }
+
+    private suspend fun checkSubscribeRuStore() {
+        val result = ruStoreManager.checkingSubscribeRuStore()
+        if (result) {
+            enableSub()
+        } else {
+            disableSub()
+        }
+    }
+
+    private fun initSubRuStore(selected: Int) {
+        lifecycleScope.launch {
+            val productId = when (selected) {
+                0 -> PURCHASE_SUB_MONTH_ID_RU_STORE
+                1 -> PURCHASE_SUB_YEAR_ID_RU_STORE
+                2 -> PURCHASE_FOREVER_ID_RU_STORE
+                else -> return@launch
+            }
+
+            ruStoreManager.buySubscriptionRuStore(
+                productId = productId,
+                context = this@MainActivity,
+                handlePurchaseSuccessRuStore = { enableSub() },
+                handlePurchaseAlreadyAvailableRuStore = { enableSub() },
+                handlePurchaseCancelledRuStore = { disableSub() },
+                purchaseProblemError = { disableSub() }
+            )
+        }
+    }
+
+    private fun enableSub() {
+        AndroidRuStoreProvider.enableSub()
+    }
+
+    private fun disableSub() {
+        AndroidRuStoreProvider.disableSub()
     }
 }

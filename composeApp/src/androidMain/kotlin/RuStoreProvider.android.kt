@@ -1,9 +1,15 @@
 import app.AndroidApp
 import data.model.ProductRuStore
-import features.billing.rustore.RuStoreManager
 import features.billing.rustore.toMulti
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
-class AndroidRuStoreProvider(private val ruStoreManager: RuStoreManager) : RuStoreProvider {
+object AndroidRuStoreProvider : RuStoreProvider {
+    private val ruStoreManager = AndroidApp.INSTANCE.ruStoreManager
+    private val _subFlow = MutableStateFlow(false)
+    override val subFlow: StateFlow<Boolean> = _subFlow.asStateFlow()
+
     override suspend fun initStoreProductRuStore(): List<ProductRuStore> {
         return ruStoreManager.initStoreProductRuStore().map { it.toMulti() }
     }
@@ -21,7 +27,14 @@ class AndroidRuStoreProvider(private val ruStoreManager: RuStoreManager) : RuSto
             handleFailureSuccessRuStore = handleFailureSuccessRuStore
         )
     }
+
+    fun enableSub() {
+        _subFlow.value = true
+    }
+
+    fun disableSub() {
+        _subFlow.value = false
+    }
 }
 
-actual fun getRuStoreProvider(): RuStoreProvider? =
-    AndroidRuStoreProvider(AndroidApp.INSTANCE.ruStoreManager)
+actual fun getRuStoreProvider(): RuStoreProvider? = AndroidRuStoreProvider

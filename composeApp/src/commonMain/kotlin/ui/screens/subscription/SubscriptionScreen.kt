@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,13 +29,17 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
@@ -43,6 +48,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import data.model.ReviewUser
 import kegel_multi.composeapp.generated.resources.Res
@@ -56,10 +63,12 @@ import kegel_multi.composeapp.generated.resources.breathing
 import kegel_multi.composeapp.generated.resources.breathing_benefits
 import kegel_multi.composeapp.generated.resources.breathing_exercises
 import kegel_multi.composeapp.generated.resources.challenges
+import kegel_multi.composeapp.generated.resources.days_for
 import kegel_multi.composeapp.generated.resources.dr_kegel
 import kegel_multi.composeapp.generated.resources.fitness
 import kegel_multi.composeapp.generated.resources.fitness_benefits
 import kegel_multi.composeapp.generated.resources.fitness_exercises
+import kegel_multi.composeapp.generated.resources.forever
 import kegel_multi.composeapp.generated.resources.free
 import kegel_multi.composeapp.generated.resources.ic_check_kegle
 import kegel_multi.composeapp.generated.resources.ic_cross_kegle
@@ -96,11 +105,14 @@ import kegel_multi.composeapp.generated.resources.reviewer_2
 import kegel_multi.composeapp.generated.resources.reviewer_3
 import kegel_multi.composeapp.generated.resources.reviewer_4
 import kegel_multi.composeapp.generated.resources.reviewer_5
+import kegel_multi.composeapp.generated.resources.rub
 import kegel_multi.composeapp.generated.resources.science_based_tips
 import kegel_multi.composeapp.generated.resources.sex_health_tips
 import kegel_multi.composeapp.generated.resources.six_months
 import kegel_multi.composeapp.generated.resources.tips_challenges
+import kotlinx.coroutines.Dispatchers
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -110,28 +122,80 @@ import ui.theme.CloudyLilac
 import ui.theme.DeepIndigo
 import ui.theme.DividerGray
 import ui.theme.IndigoBlue
+import ui.theme.MediumGray
 import ui.theme.PurpleAccent
 import ui.theme.SnowGray
 import ui.theme.White
 import utils.extensions.tdp
+import kotlin.random.Random
 
 @Composable
 fun SubscriptionScreen(
     navigationActions: AppNavigationActions,
+    onClickSubRuStore: (selected: Int) -> Unit = {},
     viewModel: SubscriptionViewModel = koinViewModel(),
 ) {
     val reviews = generateReviews()
+    val priceMonthState by viewModel.priceMonth.collectAsState(Dispatchers.Main)
+    val priceYearState by viewModel.priceYear.collectAsState(Dispatchers.Main)
+    val priceYearPlusPercentState by viewModel.priceYearPlusPercent.collectAsState(Dispatchers.Main)
+    val priceForeverState by viewModel.priceForever.collectAsState(Dispatchers.Main)
+    val priceForeverPlusPercentState by viewModel.priceForeverPlusPercent.collectAsState(Dispatchers.Main)
+    val productSubRuStoreMonthState by viewModel.productSubRuStoreMonth.collectAsState(Dispatchers.Main)
+    val productSubRuStoreYearState by viewModel.productSubRuStoreYear.collectAsState(Dispatchers.Main)
+    val isSub by viewModel.isSub.collectAsState(Dispatchers.Main)
+
+    val introductoryMonthPriceAmount = productSubRuStoreMonthState?.introductoryPriceAmount
+        ?.toIntOrNull()
+        ?.div(100)
+    val introductoryYearPriceAmount = productSubRuStoreYearState?.introductoryPriceAmount
+        ?.toIntOrNull()
+        ?.div(100)
+    val daysIntroductoryMonthRuStorePlural = productSubRuStoreMonthState?.introductoryPricePeriod
+        ?.days
+        ?.let { pluralStringResource(Res.plurals.days_for, it, it) }
+        ?.plus(" ")
+        ?.plus(introductoryMonthPriceAmount ?: "")
+        ?.plus(stringResource(Res.string.rub))
+    val daysIntroductoryYearRuStorePlural = productSubRuStoreYearState?.introductoryPricePeriod
+        ?.days
+        ?.let { pluralStringResource(Res.plurals.days_for, it, it) }
+        ?.plus(" ")
+        ?.plus(introductoryYearPriceAmount ?: "")
+        ?.plus(stringResource(Res.string.rub))
+
+    LaunchedEffect(isSub) {
+        var previous = isSub
+        snapshotFlow { isSub }.collect { current ->
+            if (!previous && current) {
+                navigationActions.back()
+            }
+            previous = current
+        }
+    }
 
     SubscriptionScreenContent(
         reviews = reviews,
-        onClickContinue = { navigationActions.navigateToMapScreen(popUpTo = true) }
+        priceMonth = daysIntroductoryMonthRuStorePlural
+            ?: priceMonthState.plus(stringResource(Res.string.rub)),
+        priceYear = daysIntroductoryYearRuStorePlural
+            ?: priceYearState.plus(stringResource(Res.string.rub)),
+        priceYearPlusPercent = priceYearPlusPercentState.plus(stringResource(Res.string.rub)),
+        priceForever = priceForeverState.plus(stringResource(Res.string.rub)),
+        priceForeverPlusPercent = priceForeverPlusPercentState.plus(stringResource(Res.string.rub)),
+        onClickContinue = { onClickSubRuStore(it) }
     )
 }
 
 @Composable
 private fun SubscriptionScreenContent(
     reviews: List<ReviewUser>,
-    onClickContinue: () -> Unit,
+    priceMonth: String,
+    priceYear: String,
+    priceYearPlusPercent: String,
+    priceForever: String,
+    priceForeverPlusPercent: String,
+    onClickContinue: (Int) -> Unit,
     modifier: Modifier = Modifier.fillMaxSize(),
 ) {
     val scrollState = rememberScrollState()
@@ -211,7 +275,14 @@ private fun SubscriptionScreenContent(
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        PlansButtonsPanel(onClickContinue = onClickContinue)
+        PlansButtonsPanel(
+            priceMonth = priceMonth,
+            priceYear = priceYear,
+            priceYearPlusPercent = priceYearPlusPercent,
+            priceForever = priceForever,
+            priceForeverPlusPercent = priceForeverPlusPercent,
+            onClickContinue = onClickContinue
+        )
 
         Spacer(modifier = Modifier.height(30.dp))
 
@@ -341,7 +412,14 @@ private fun SubscriptionScreenContent(
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        PlansButtonsPanel(onClickContinue = onClickContinue)
+        PlansButtonsPanel(
+            priceMonth = priceMonth,
+            priceYear = priceYear,
+            priceYearPlusPercent = priceYearPlusPercent,
+            priceForever = priceForever,
+            priceForeverPlusPercent = priceForeverPlusPercent,
+            onClickContinue = onClickContinue
+        )
 
         Spacer(modifier = Modifier.height(30.dp))
     }
@@ -349,11 +427,19 @@ private fun SubscriptionScreenContent(
 
 @Composable
 private fun PlansButtonsPanel(
-    onClickContinue: () -> Unit,
+    priceMonth: String,
+    priceYear: String,
+    priceYearPlusPercent: String,
+    priceForever: String,
+    priceForeverPlusPercent: String,
+    onClickContinue: (Int) -> Unit,
     modifier: Modifier = Modifier
         .fillMaxWidth()
         .padding(horizontal = 30.dp),
 ) {
+    var planButtonHeight by remember { mutableStateOf(0.dp) }
+    var selected by remember { mutableStateOf(Random.nextInt(3)) }
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
@@ -364,23 +450,60 @@ private fun PlansButtonsPanel(
             verticalArrangement = Arrangement.spacedBy(25.dp)
         ) {
             PlanButton(
+                modifier = Modifier
+                    .width(328.dp)
+                    .run {
+                        if (planButtonHeight > 0.dp) {
+                            height(planButtonHeight)
+                        } else this
+                    },
                 text = stringResource(Res.string.one_month),
-                price = "6,99$",
-                isSelected = true,
-                colors = listOf(PurpleAccent, DeepIndigo)
+                price = priceMonth,
+                pricePlusPercent = null,
+                isSelected = selected == 0,
+                colors = listOf(PurpleAccent, DeepIndigo),
+                onHeight = { if (it > planButtonHeight) planButtonHeight = it },
+                onSelect = { selected = 0 }
             )
 
             PlanButton(
+                modifier = Modifier
+                    .width(328.dp)
+                    .run {
+                        if (planButtonHeight > 0.dp) {
+                            height(planButtonHeight)
+                        } else this
+                    },
                 text = stringResource(Res.string.six_months),
-                price = "35,99$",
-                isSelected = false,
-                colors = listOf(DeepIndigo, PurpleAccent)
+                price = priceYear,
+                pricePlusPercent = priceYearPlusPercent,
+                isSelected = selected == 1,
+                colors = listOf(PurpleAccent, DeepIndigo),
+                onHeight = { if (it > planButtonHeight) planButtonHeight = it },
+                onSelect = { selected = 1 }
+            )
+
+            PlanButton(
+                modifier = Modifier
+                    .width(328.dp)
+                    .run {
+                        if (planButtonHeight > 0.dp) {
+                            height(planButtonHeight)
+                        } else this
+                    },
+                text = stringResource(Res.string.forever),
+                price = priceForever,
+                pricePlusPercent = priceForeverPlusPercent,
+                isSelected = selected == 2,
+                colors = listOf(PurpleAccent, DeepIndigo),
+                onHeight = { if (it > planButtonHeight) planButtonHeight = it },
+                onSelect = { selected = 2 }
             )
         }
 
         Spacer(modifier = Modifier.height(30.dp))
 
-        ContinueButton(onClick = onClickContinue)
+        ContinueButton(onClick = { onClickContinue(selected) })
     }
 }
 
@@ -388,10 +511,14 @@ private fun PlansButtonsPanel(
 private fun PlanButton(
     text: String,
     price: String,
+    pricePlusPercent: String?,
     isSelected: Boolean,
     colors: List<Color>,
-    modifier: Modifier = Modifier.size(328.dp, 68.dp),
+    onHeight: (Dp) -> Unit,
+    onSelect: () -> Unit,
+    modifier: Modifier = Modifier.width(328.dp),
 ) {
+    val density = LocalDensity.current
     val shape = RoundedCornerShape(10.dp)
 
     Box(
@@ -400,6 +527,10 @@ private fun PlanButton(
                 brush = Brush.horizontalGradient(colors),
                 shape = shape
             )
+            .onGloballyPositioned { coord ->
+                with(density) { onHeight(coord.size.height.toDp()) }
+            }
+            .clickable { onSelect() }
     ) {
         Row(
             modifier = Modifier
@@ -414,7 +545,7 @@ private fun PlanButton(
                         selectedColor = White,
                         unselectedColor = White
                     ),
-                onClick = { }
+                onClick = onSelect
             )
 
             Spacer(modifier = Modifier.width(8.dp))
@@ -427,15 +558,33 @@ private fun PlanButton(
             )
         }
 
-        Text(
+        Column(
             modifier = Modifier
                 .align(Alignment.CenterEnd)
-                .padding(end = 20.dp),
-            text = price,
-            fontSize = 24.tdp,
-            color = White,
-            fontWeight = FontWeight.SemiBold,
-        )
+                .padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            if (pricePlusPercent != null) {
+                Text(
+                    modifier = Modifier.rotate(-6F),
+                    text = pricePlusPercent,
+                    fontSize = 18.tdp,
+                    color = MediumGray.copy(alpha = .6F),
+                    fontWeight = FontWeight.SemiBold,
+                    textDecoration = TextDecoration.LineThrough
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+
+            Text(
+                text = price,
+                fontSize = 20.tdp,
+                color = White,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 

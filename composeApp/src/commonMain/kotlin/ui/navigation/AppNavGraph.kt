@@ -30,6 +30,7 @@ fun AppNavGraph(
     startDestination: Any,
     snackbarHostState: SnackbarHostState,
     onCurrentRoute: (Any) -> Unit,
+    onClickSubRuStore: (selected: Int) -> Unit = {},
 ) {
     NavHost(
         modifier = modifier,
@@ -163,7 +164,10 @@ fun AppNavGraph(
         ) {
             onCurrentRoute(AppNavDestinations.SubscriptionScreenDestinations)
             Surface(color = MaterialTheme.colorScheme.background) {
-                SubscriptionScreen(navigationActions = navigationActions)
+                SubscriptionScreen(
+                    navigationActions = navigationActions,
+                    onClickSubRuStore = onClickSubRuStore
+                )
             }
         }
 
