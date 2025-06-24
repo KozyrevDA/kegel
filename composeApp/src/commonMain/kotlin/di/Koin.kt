@@ -2,8 +2,11 @@ package di
 
 import data.local.Database
 import data.prefs.SharedPrefs
+import data.remote.config.RemoteConfig
+import data.remote.config.firebase.FirebaseRemoteConfig
 import data.repository.AppRepository
 import getDatabaseDriverFactory
+import getFirebaseKMP
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.koinApplication
 import org.koin.dsl.module
@@ -21,12 +24,14 @@ object Koin {
 
     private fun appModule() = module {
         single { SharedPrefs() }
+        single { getFirebaseKMP() }
+        single<RemoteConfig> { FirebaseRemoteConfig(get()) }
         single { Database(getDatabaseDriverFactory()) }
         single { AppRepository(get(), get()) }
         single { MidnightManager() }
 
         viewModel { OnboardingViewModel(get()) }
-        viewModel { MapViewModel(get(), get()) }
+        viewModel { MapViewModel(get(), get(), get()) }
         viewModel { CreatePlanViewModel() }
         viewModel { SubscriptionViewModel() }
         viewModel { (id: String) ->

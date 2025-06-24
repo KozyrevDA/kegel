@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import data.model.Day
 import data.model.DayProgress
+import data.remote.config.RemoteConfig
 import data.repository.AppRepository
 import getNotificationsPlatform
 import getPlatform
@@ -15,6 +16,7 @@ import utils.week.MidnightManager
 class MapViewModel(
     private val appRepository: AppRepository,
     private val midnightManager: MidnightManager,
+    private val remoteConfig: RemoteConfig,
 ) : ViewModel() {
     private val _days = MutableStateFlow(appRepository.getDaysList())
     private val _daysProgressWeek = MutableStateFlow(appRepository.getDaysProgressCurrentWeek())
@@ -52,6 +54,14 @@ class MapViewModel(
         appRepository.upsert(dayProgress.copy(state = DayProgress.State.FROZEN))
         updateDaysProgressList()
         cancelTodayNotificationIOS()
+    }
+
+    fun isNeedSub(day: Day, onResult: (Boolean) -> Unit) {
+        val subscriptionAfterDay = remoteConfig.getSubscriptionAfterDay() ?: run {
+            onResult(false)
+            return
+        }
+        onResult(day.number > subscriptionAfterDay)
     }
 
     private fun updateDaysList() {

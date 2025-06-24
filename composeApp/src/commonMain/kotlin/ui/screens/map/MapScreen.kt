@@ -104,7 +104,13 @@ fun MapScreen(
         duration = durationState,
         onClick = { day ->
             snackbarHostState.currentSnackbarData?.dismiss()
-            navigationActions.navigateToTrainingScreen(day.id)
+            viewModel.isNeedSub(day) { result ->
+                if (result) {
+                    navigationActions.navigateToSubscriptionScreen()
+                } else {
+                    navigationActions.navigateToTrainingScreen(day.id)
+                }
+            }
         },
         onClickCloseDay = {
             snackbarHostState.currentSnackbarData?.dismiss()

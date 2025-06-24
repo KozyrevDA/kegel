@@ -31,6 +31,8 @@ class IOSFirebaseKMP : FirebaseKMP {
             )
         }
     }
+
+    override fun getRemoteConfigLong(key: String): Long? = null
 }
 
 actual fun getFirebaseKMP(): FirebaseKMP = IOSFirebaseKMP()

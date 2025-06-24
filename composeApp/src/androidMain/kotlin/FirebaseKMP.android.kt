@@ -7,15 +7,23 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.analytics.ktx.analytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.ktx.Firebase
+import com.google.firebase.remoteconfig.ktx.remoteConfig
+import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import com.kegel.men.exercises.BuildConfig
 
 class AndroidFirebaseKMP(private val appContext: Context) : FirebaseKMP {
+    private val remoteConfig = Firebase.remoteConfig
+    private val configSettings = remoteConfigSettings { minimumFetchIntervalInSeconds = 3600 }
+
     override fun initialize() {
         with(appContext) {
             FirebaseApp.initializeApp(this)
             FirebaseAnalytics.getInstance(this).setAnalyticsCollectionEnabled(!BuildConfig.DEBUG)
             FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(!BuildConfig.DEBUG)
             enableCrashlytics()
+            remoteConfig.setConfigSettingsAsync(configSettings)
+            remoteConfig.setDefaultsAsync(com.kegel.men.exercises.R.xml.remote_config_defaults)
+            remoteConfig.fetchAndActivate()
         }
     }
 
@@ -50,6 +58,8 @@ class AndroidFirebaseKMP(private val appContext: Context) : FirebaseKMP {
             )
         }
     }
+
+    override fun getRemoteConfigLong(key: String) = remoteConfig.getLong(key)
 }
 
 /*Чтобы включить режим отладки Analytics на устройстве Android, выполните следующие команды:

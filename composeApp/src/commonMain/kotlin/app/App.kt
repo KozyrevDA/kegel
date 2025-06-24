@@ -1,5 +1,6 @@
 package app
 
+import FirebaseKMP
 import Platform
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -23,7 +24,6 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
 import data.prefs.SharedPrefs
 import di.Koin.koinConfiguration
-import getFirebaseKMP
 import getLocalTime
 import getNotificationsPlatform
 import getPlatform
@@ -38,6 +38,7 @@ import ui.theme.KegelTheme
 @Composable
 fun App(onHideNav: (Boolean) -> Unit = {}) {
     KoinContext(context = koinConfiguration()) {
+        val firebaseKMP: FirebaseKMP = koinInject()
         val sharedPrefs: SharedPrefs = koinInject()
         val navController = rememberNavController()
         val navigationActions = remember(navController) { AppNavigationActions(navController) }
@@ -47,7 +48,7 @@ fun App(onHideNav: (Boolean) -> Unit = {}) {
         var showBottomBar by remember { mutableStateOf(false) }
         var barsPadding by remember { mutableStateOf(true) }
 
-        openApp()
+        openApp(firebaseKMP)
 
         LaunchedEffect(Unit) {
             setFirstLaunchDate(sharedPrefs)
@@ -172,11 +173,11 @@ private fun scheduleReminder() {
 }
 
 @Composable
-private fun openApp() {
+private fun openApp(firebaseKMP: FirebaseKMP) {
     var openApp by remember { mutableStateOf(true) }
 
     if (openApp) {
         openApp = false
-        getFirebaseKMP().initialize()
+        firebaseKMP.initialize()
     }
 }
