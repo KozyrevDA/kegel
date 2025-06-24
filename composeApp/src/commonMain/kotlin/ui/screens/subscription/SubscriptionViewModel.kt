@@ -39,7 +39,8 @@ class SubscriptionViewModel : ViewModel() {
         collectSubscriprion()
         viewModelScope.launch(Dispatchers.Default) {
             if (getPlatform().name == Platform.Name.ANDROID) {
-                val productsRuStore = ruStoreProvider?.initStoreProductRuStore() ?: return@launch
+                val productsRuStore = ruStoreProvider?.initStoreProductRuStore()
+                    ?: ProductRuStore.generateEmptyProducts()
                 getPricesRuStore(productsRuStore)
             }
         }

@@ -80,6 +80,7 @@ import kegel_multi.composeapp.generated.resources.kegel_beginner_plan
 import kegel_multi.composeapp.generated.resources.kegel_explained
 import kegel_multi.composeapp.generated.resources.kegel_regular_benefits
 import kegel_multi.composeapp.generated.resources.one_month
+import kegel_multi.composeapp.generated.resources.one_year
 import kegel_multi.composeapp.generated.resources.pelvic_test
 import kegel_multi.composeapp.generated.resources.personal_plan
 import kegel_multi.composeapp.generated.resources.personal_program_created
@@ -108,7 +109,6 @@ import kegel_multi.composeapp.generated.resources.reviewer_5
 import kegel_multi.composeapp.generated.resources.rub
 import kegel_multi.composeapp.generated.resources.science_based_tips
 import kegel_multi.composeapp.generated.resources.sex_health_tips
-import kegel_multi.composeapp.generated.resources.six_months
 import kegel_multi.composeapp.generated.resources.tips_challenges
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.compose.resources.painterResource
@@ -474,7 +474,7 @@ private fun PlansButtonsPanel(
                             height(planButtonHeight)
                         } else this
                     },
-                text = stringResource(Res.string.six_months),
+                text = stringResource(Res.string.one_year),
                 price = priceYear,
                 pricePlusPercent = priceYearPlusPercent,
                 isSelected = selected == 1,
