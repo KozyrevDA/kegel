@@ -180,7 +180,7 @@ fun SubscriptionScreen(
             ?: priceMonthState.plus(stringResource(Res.string.rub)),
         priceYear = daysIntroductoryYearRuStorePlural
             ?: priceYearState.plus(stringResource(Res.string.rub)),
-        priceYearPlusPercent = if (daysIntroductoryMonthRuStorePlural == null) {
+        priceYearPlusPercent = if (daysIntroductoryYearRuStorePlural == null) {
             priceYearPlusPercentState.plus(stringResource(Res.string.rub))
         } else null,
         priceForever = priceForeverState.plus(stringResource(Res.string.rub)),
