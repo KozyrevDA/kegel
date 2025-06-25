@@ -459,7 +459,7 @@ private fun PlansButtonsPanel(
                             height(planButtonHeight)
                         } else this
                     },
-                text = stringResource(Res.string.one_month),
+                period = stringResource(Res.string.one_month),
                 price = priceMonth,
                 pricePlusPercent = null,
                 isSelected = selected == 0,
@@ -476,7 +476,7 @@ private fun PlansButtonsPanel(
                             height(planButtonHeight)
                         } else this
                     },
-                text = stringResource(Res.string.one_year),
+                period = stringResource(Res.string.one_year),
                 price = priceYear,
                 pricePlusPercent = priceYearPlusPercent,
                 isSelected = selected == 1,
@@ -493,7 +493,7 @@ private fun PlansButtonsPanel(
                             height(planButtonHeight)
                         } else this
                     },
-                text = stringResource(Res.string.forever),
+                period = stringResource(Res.string.forever),
                 price = priceForever,
                 pricePlusPercent = priceForeverPlusPercent,
                 isSelected = selected == 2,
@@ -511,7 +511,7 @@ private fun PlansButtonsPanel(
 
 @Composable
 private fun PlanButton(
-    text: String,
+    period: String,
     price: String,
     pricePlusPercent: String?,
     isSelected: Boolean,
@@ -522,6 +522,7 @@ private fun PlanButton(
 ) {
     val density = LocalDensity.current
     val shape = RoundedCornerShape(10.dp)
+    val isNotEmptyPrice = price != stringResource(Res.string.rub)
 
     Box(
         modifier = modifier
@@ -553,7 +554,7 @@ private fun PlanButton(
             Spacer(modifier = Modifier.width(8.dp))
 
             Text(
-                text = text,
+                text = period,
                 fontSize = 16.tdp,
                 color = White,
                 fontWeight = FontWeight.Medium,
@@ -571,7 +572,7 @@ private fun PlanButton(
                     modifier = Modifier.rotate(-6F),
                     text = pricePlusPercent,
                     fontSize = 18.tdp,
-                    color = MediumGray.copy(alpha = .6F),
+                    color = if (isNotEmptyPrice) MediumGray.copy(alpha = .6F) else Color.Transparent,
                     fontWeight = FontWeight.SemiBold,
                     textDecoration = TextDecoration.LineThrough
                 )
@@ -582,7 +583,7 @@ private fun PlanButton(
             Text(
                 text = price,
                 fontSize = 20.tdp,
-                color = White,
+                color = if (isNotEmptyPrice) White else Color.Transparent,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center
             )
