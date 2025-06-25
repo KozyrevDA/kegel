@@ -180,7 +180,9 @@ fun SubscriptionScreen(
             ?: priceMonthState.plus(stringResource(Res.string.rub)),
         priceYear = daysIntroductoryYearRuStorePlural
             ?: priceYearState.plus(stringResource(Res.string.rub)),
-        priceYearPlusPercent = priceYearPlusPercentState.plus(stringResource(Res.string.rub)),
+        priceYearPlusPercent = if (daysIntroductoryMonthRuStorePlural == null) {
+            priceYearPlusPercentState.plus(stringResource(Res.string.rub))
+        } else null,
         priceForever = priceForeverState.plus(stringResource(Res.string.rub)),
         priceForeverPlusPercent = priceForeverPlusPercentState.plus(stringResource(Res.string.rub)),
         onClickContinue = { onClickSubRuStore(it) }
@@ -192,7 +194,7 @@ private fun SubscriptionScreenContent(
     reviews: List<ReviewUser>,
     priceMonth: String,
     priceYear: String,
-    priceYearPlusPercent: String,
+    priceYearPlusPercent: String?,
     priceForever: String,
     priceForeverPlusPercent: String,
     onClickContinue: (Int) -> Unit,
@@ -429,7 +431,7 @@ private fun SubscriptionScreenContent(
 private fun PlansButtonsPanel(
     priceMonth: String,
     priceYear: String,
-    priceYearPlusPercent: String,
+    priceYearPlusPercent: String?,
     priceForever: String,
     priceForeverPlusPercent: String,
     onClickContinue: (Int) -> Unit,
