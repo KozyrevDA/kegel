@@ -19,7 +19,7 @@ kotlinxSerializationJson = "1.7.3"
 sqldelightVersion = "2.0.1"
 okio = "3.9.0"
 compottie = "1.1.2"
-rustore-billingclient = "8.0.0"
+rustore-bom = "2026.06.01"
 kotlinxDatetime = "0.6.1"
 workRuntimeKtx = "2.10.1"
 kotlin-cocoapods-version = "2.0.20"
@@ -50,8 +50,9 @@ sqldelight-coroutines-extensions = { module = "app.cash.sqldelight:coroutines-ex
 sqldelight-native-driver = { module = "app.cash.sqldelight:native-driver", version.ref = "sqldelightVersion" }
 okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
 compottie = { module = "io.github.alexzhirkevich:compottie", version.ref = "compottie" }
-rustore-billing-android = { module = "ru.rustore.sdk:billingclient", version.ref = "rustore-billingclient" }
-rustore-review-android = { module = "ru.rustore.sdk:review", version.ref = "rustore-billingclient" }
+rustore-bom = { module = "ru.rustore.sdk:bom", version.ref = "rustore-bom" }
+rustore-pay-android = { module = "ru.rustore.sdk:pay" }
+rustore-review-android = { module = "ru.rustore.sdk:review" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 crashlytics = { module = "co.touchlab.crashkios:crashlytics", version.ref = "crashlytics" }
 
