@@ -28,6 +28,10 @@ dependencyResolutionManagement {
         maven {
             url = uri("https://artifactory-external.vkpartner.ru/artifactory/maven")
         }
+        //Новые RuStore SDK (Pay SDK, BOM) раздаются из отдельного репозитория
+        maven {
+            url = uri("https://artifactory-external.vkpartner.ru/artifactory/maven-rustore-exposed")
+        }
     }
 }
 

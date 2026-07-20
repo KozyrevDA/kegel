@@ -79,8 +79,11 @@ kotlin {
 
             implementation(libs.sqldelight.android.driver)
 
-            //RuStore Billing
-            implementation(libs.rustore.billing.android)
+            //RuStore BOM: единая версия всех RuStore SDK
+            implementation(project.dependencies.platform(libs.rustore.bom))
+
+            //RuStore Pay SDK (замена billingclient, отключаемого 01.08.2026)
+            implementation(libs.rustore.pay.android)
 
             //RuStore Review
             implementation(libs.rustore.review.android)
