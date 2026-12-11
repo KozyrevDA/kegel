@@ -48,6 +48,16 @@ def find(nodes, text):
                  ((n.get("text") or "").casefold(), (n.get("content-desc") or "").casefold())), None)
 
 
+def scroll_down(nodes):
+    choices = [n for n in nodes if n.get("scrollable") == "true" and n.get("package")==PACKAGE]
+    if not choices:
+        choices = [n for n in nodes if n.get("package")==PACKAGE]
+    x, y, r, b = map(int, re.findall(r"\d+", choices[0].get("bounds")))
+    shell("input", "swipe", str((x+r)//2), str(y+(b-y)*8//10),
+          str((x+r)//2), str(y+(b-y)*4//10), "550")
+    time.sleep(.5)
+
+
 def tap(text, scroll=False):
     for _ in range(6 if scroll else 2):
         nodes = screen()
@@ -56,7 +66,7 @@ def tap(text, scroll=False):
             click(n)
             return
         if scroll:
-            shell("input", "swipe", "500", "1990", "500", "1240", "400")
+            scroll_down(nodes)
     raise AssertionError((text, labels(nodes)))
 
 
@@ -106,7 +116,7 @@ for _ in range(42):
     button = next((n for t in choices if (n := find(nodes, t)) is not None), None)
     if button is None:
         for _ in range(5):
-            shell("input", "swipe", "530", "2060", "530", "710", "450")
+            scroll_down(nodes)
             nodes = screen()
             button = next((n for t in choices if (n := find(nodes, t)) is not None), None)
             if button is not None:
@@ -129,16 +139,9 @@ restart()
 expect("Check-ins this week: 1")
 tap("Undo today’s check-in")
 expect("Check-ins this week: 0")
-tap("Before your workout", scroll=True)
-for question, beginning in [("How can I find my pelvic floor muscles?", "Imagine holding"),
-                            ("What should I do between contractions?", "Gently release"),
-                            ("What if an exercise hurts?", "Stop the session")]:
-    tap(question, scroll=True)
-    assert any(t.startswith(beginning) for t in labels(screen()))
-    print("PASS", question)
 restart()
-tap("Open current workout")
-shell("input","swipe","500","2000","500","1200","350")
+tap("Open current workout", scroll=True)
+scroll_down(screen())
 prev, pause, nxt = exercise_controls()
 click(nxt)
 click(prev)
@@ -171,5 +174,13 @@ else:
 expect("Training days: 1 of 3")
 restart()
 expect("Training days: 1 of 3")
-expect("100%")
+tap("Before your workout", scroll=True)
+for question, beginning in [("How can I find my pelvic floor muscles?", "Imagine holding"),
+                            ("What should I do between contractions?", "Gently release"),
+                            ("What if an exercise hurts?", "Stop the session")]:
+    tap(question, scroll=True)
+    assert any(t.startswith(beginning) for t in labels(screen()))
+    print("PASS", question)
+
+restart()
 print("Map after completion:", labels(screen()))

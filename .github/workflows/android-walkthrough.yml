@@ -6,17 +6,29 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 jobs:
   walkthrough:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reuse the tested APK when only the walkthrough changed
+        id: apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(git log -1 --format=%H -- composeApp gradle gradlew build.gradle.kts settings.gradle.kts)
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$sha&status=success" --jq '.workflow_runs[] | select(.name=="Kegel Android attribution build") | .id' | head -1)
+          if [ -n "$run" ] && gh run download "$run" -n kegel-attribution-debug -D composeApp/build/outputs/apk/debug; then echo "cached=true" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - run: |
+      - if: steps.apk.outputs.cached != 'true'
+        run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
           bash gradlew --no-daemon -PkegelAttributionTest=true :composeApp:testDebugUnitTest :composeApp:assembleDebug
       - name: Enable KVM
