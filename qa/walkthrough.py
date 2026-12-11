@@ -1,0 +1,164 @@
+"""Walk the debug build on a dedicated Android emulator with fresh app data."""
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+PACKAGE = "com.kegel.men.exercises"
+
+
+def adb(*args):
+    return subprocess.check_output(["adb", *args], text=True, timeout=60)
+
+
+def shell(*args):
+    return adb("shell", *args)
+
+
+def launch():
+    shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+    time.sleep(2)
+
+
+def screen():
+    for _ in range(4):
+        try:
+            dump = adb("exec-out", "uiautomator", "dump", "/dev/tty")
+            xml = dump[dump.index("<?xml"):dump.rindex("</hierarchy>") + 12]
+            return list(ET.fromstring(xml).iter("node"))
+        except (ValueError, ET.ParseError):
+            time.sleep(.5)
+    raise RuntimeError("Unable to read displayed screen")
+
+
+def labels(nodes):
+    return [n.get("text") or n.get("content-desc") for n in nodes
+            if n.get("text") or n.get("content-desc")]
+
+
+def click(node):
+    x, y, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+    shell("input", "tap", str((x + right) // 2), str((y + bottom) // 2))
+    time.sleep(.65)
+
+
+def find(nodes, text):
+    return next((n for n in nodes if text.casefold() in
+                 ((n.get("text") or "").casefold(), (n.get("content-desc") or "").casefold())), None)
+
+
+def tap(text, scroll=False):
+    for _ in range(6 if scroll else 2):
+        nodes = screen()
+        n = find(nodes, text)
+        if n is not None:
+            click(n)
+            return
+        if scroll:
+            shell("input", "swipe", "500", "1990", "500", "1240", "400")
+    raise AssertionError((text, labels(nodes)))
+
+
+def expect(text):
+    for _ in range(3):
+        current = labels(screen())
+        if text in current:
+            print("PASS", text)
+            return
+    raise AssertionError((text, current))
+
+
+def restart():
+    shell("am", "force-stop", PACKAGE)
+    launch()
+
+
+def exercise_controls():
+    rows = {}
+    for n in screen():
+        if n.get("package") != PACKAGE or n.get("clickable") != "true":
+            continue
+        x, y, _, bottom = map(int, re.findall(r"\d+", n.get("bounds")))
+        rows.setdefault((y + bottom) // 2, []).append((x, n))
+    return [n for _, n in sorted(next(r for r in rows.values() if len(r) == 3), key=lambda v: v[0])]
+
+
+apk, = Path("composeApp/build/outputs/apk/debug").glob("*.apk")
+adb("install", str(apk))
+shell("wm", "size", "1080x2400")
+shell("wm", "density", "390")
+shell("svc", "power", "stayon", "true")
+launch()
+options = ["Have more intense orgasms", "18–30", "18-30", "Normal", "No", "Later",
+           "Medium", "Moderately satisfied", "None", "Never"]
+previous = None
+for _ in range(42):
+    nodes = screen()
+    texts = labels(nodes)
+    if "My weekly plan" in texts:
+        break
+    page = next((t for t in texts if re.fullmatch(r"\d+/19", t)), "intro")
+    choices = (options if page != previous else []) + ["Continue", "Start"]
+    button = next((n for t in choices if (n := find(nodes, t)) is not None), None)
+    if button is None:
+        raise AssertionError((page, texts))
+    print("Onboarding", page)
+    click(button)
+    previous = page
+expect("My weekly plan")
+tap("Customize plan")
+tap("Keep my bedtime")
+tap("Cancel")
+expect("My habit: Go for a walk")
+tap("Continue")
+tap("Back to workout plan", scroll=True)
+expect("Training days: 0 of 3")
+tap("Check in for today")
+restart()
+expect("Check-ins this week: 1")
+tap("Undo today’s check-in")
+expect("Check-ins this week: 0")
+tap("Before your workout", scroll=True)
+for question, beginning in [("How can I find my pelvic floor muscles?", "Imagine holding"),
+                            ("What should I do between contractions?", "Gently release"),
+                            ("What if an exercise hurts?", "Stop the session")]:
+    tap(question, scroll=True)
+    assert any(t.startswith(beginning) for t in labels(screen()))
+    print("PASS", question)
+restart()
+tap("Open current workout")
+prev, pause, nxt = exercise_controls()
+click(nxt)
+click(prev)
+click(nxt)
+click(nxt)
+click(nxt)
+tap("Yes")
+tap("Finish")
+expect("Training days: 0 of 3")
+expect("0%")
+tap("Open current workout")
+tap("Start")
+expect("STOP")
+click(pause)
+expect("START")
+click(pause)
+deadline = time.monotonic() + 620
+while time.monotonic() < deadline:
+    texts = labels(screen())
+    if "FINISH" in texts:
+        tap("Finish")
+        break
+    if any(t.casefold() == "forward" for t in texts):
+        print("Completed exercise")
+        tap("Forward")
+        tap("Start")
+    time.sleep(3)
+else:
+    raise AssertionError("Workout did not finish")
+expect("Training days: 1 of 3")
+restart()
+expect("Training days: 1 of 3")
+expect("100%")
+print("Map after completion:", labels(screen()))
