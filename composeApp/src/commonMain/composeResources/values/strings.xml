@@ -172,4 +172,12 @@
     <string name="plan_save">Save</string>
     <string name="plan_cancel">Cancel</string>
     <string name="plan_next_workout">Open current workout</string>
+    <string name="learn_title">Before your workout</string>
+    <string name="learn_find">How can I find my pelvic floor muscles?</string>
+    <string name="learn_find_text">Imagine holding back gas. Notice a gentle inward lift. Keep your belly, thighs and buttocks relaxed.</string>
+    <string name="learn_rest">What should I do between contractions?</string>
+    <string name="learn_rest_text">Gently release the muscles and feel the tension ease. Keep breathing normally. Let the muscles relax completely before the next contraction.</string>
+    <string name="learn_pain">What if an exercise hurts?</string>
+    <string name="learn_pain_text">Stop the session. If you feel pain during or after an exercise, speak with your clinician or a pelvic floor physical therapist.</string>
+    <string name="learn_source">Source — Memorial Sloan Kettering patient guide</string>
 </resources>

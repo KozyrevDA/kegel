@@ -173,4 +173,12 @@
     <string name="plan_save">Сохранить</string>
     <string name="plan_cancel">Отмена</string>
     <string name="plan_next_workout">Открыть текущую тренировку</string>
+    <string name="learn_title">Перед тренировкой</string>
+    <string name="learn_find">Как почувствовать мышцы тазового дна?</string>
+    <string name="learn_find_text">Представьте, что хотите сдержать газы. Обратите внимание на лёгкое движение внутрь и вверх. Живот, бёдра и ягодицы при этом остаются расслабленными.</string>
+    <string name="learn_rest">Что делать в паузе между сокращениями?</string>
+    <string name="learn_rest_text">Плавно отпустите мышцы и почувствуйте, как напряжение уходит. Продолжайте спокойно дышать. Дождитесь полного расслабления перед следующим сокращением.</string>
+    <string name="learn_pain">Что делать, если упражнение вызывает боль?</string>
+    <string name="learn_pain_text">Остановите тренировку. Если во время или после упражнения появилась боль, обсудите её с врачом или физиотерапевтом, который работает с мышцами тазового дна.</string>
+    <string name="learn_source">Источник — памятка Memorial Sloan Kettering</string>
 </resources>

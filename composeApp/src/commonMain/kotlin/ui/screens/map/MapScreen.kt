@@ -419,6 +419,7 @@ private fun DaysMap(
                 val nextDay = days.firstOrNull { it.state == Day.State.OPEN }
                 ui.screens.plan.WeeklyPlanCard(week, onWorkout = nextDay?.let { { onClick(it) } })
             }
+            item(key = "training-guide") { ui.screens.plan.TrainingGuideCard() }
             itemsIndexed(days, key = { _, day -> day.id }) { _, day ->
                 WorkoutCard(day, onClick, onClickCloseDay)
             }
