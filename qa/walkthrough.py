@@ -125,6 +125,9 @@ for _ in range(42):
                 break
         if button is None:
             raise AssertionError((page, labels(nodes)))
+    if page == "intro" and (button.get("text") or "").casefold() == "start":
+        assert not any(t.casefold() in {"sign in", "log in", "enter", "already have an account?"} for t in labels(nodes))
+        print("PASS onboarding starts without an account prompt")
     print("Onboarding", page)
     click(button)
     previous = page
