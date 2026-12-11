@@ -2,6 +2,8 @@ package ui.screens.plan
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -57,6 +59,15 @@ fun CreatePlanScreen(
     navigationActions: AppNavigationActions,
     viewModel: CreatePlanViewModel = koinViewModel(),
 ) {
+    if (ui.theme.storeStyle) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+            WeeklyPlanCard(onContinue = {
+                analytics.Funnel.track(analytics.Event.PLAN)
+                navigationActions.navigateToSubscriptionScreen(popUpTo = true)
+            })
+        }
+        return
+    }
     CreatePlanScreenContent(
         onNextPage = {
             analytics.Funnel.track(analytics.Event.PLAN)

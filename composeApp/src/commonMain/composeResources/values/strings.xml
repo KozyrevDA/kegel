@@ -158,4 +158,18 @@
         <item quantity="other">%1$d days\nfor</item>
     </plurals>
     <string name="measurement_choice">Allow AppMetrica and VK Ads to use the advertising ID, install, usage milestones and checkout events to measure ads. Questionnaire answers are excluded. Change this on the plans screen.</string>
+    <string name="weekly_plan_title">My weekly plan</string>
+    <string name="plan_goal_label">Training days per week: %1$d</string>
+    <string name="plan_week_progress">Training days: %1$d of %2$d</string>
+    <string name="plan_habit_label">My habit: %1$s</string>
+    <string name="plan_habit_count">Check-ins this week: %1$d</string>
+    <string name="plan_walk">Go for a walk</string>
+    <string name="plan_break">Take a screen break</string>
+    <string name="plan_bedtime">Keep my bedtime</string>
+    <string name="plan_check">Check in for today</string>
+    <string name="plan_undo_check">Undo today’s check-in</string>
+    <string name="plan_edit">Customize plan</string>
+    <string name="plan_save">Save</string>
+    <string name="plan_cancel">Cancel</string>
+    <string name="plan_next_workout">Open current workout</string>
 </resources>

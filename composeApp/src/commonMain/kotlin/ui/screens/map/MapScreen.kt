@@ -200,6 +200,7 @@ private fun MapScreenContent(
         )
 
         DaysMap(
+            week = daysProgressWeek,
             days = days,
             onClick = onClick,
             onClickCloseDay = onClickCloseDay
@@ -398,6 +399,7 @@ private fun DaysLineItem(
 
 @Composable
 private fun DaysMap(
+    week: List<DayProgress>,
     days: List<Day>,
     onClick: (Day) -> Unit,
     onClickCloseDay: () -> Unit,
@@ -410,10 +412,13 @@ private fun DaysMap(
     if (ui.theme.storeStyle) {
         LazyColumn(
             modifier = modifier,
-            state = lazyListState,
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(bottom = 24.dp)
         ) {
+            item(key = "weekly-plan") {
+                val nextDay = days.firstOrNull { it.state == Day.State.OPEN }
+                ui.screens.plan.WeeklyPlanCard(week, onWorkout = nextDay?.let { { onClick(it) } })
+            }
             itemsIndexed(days, key = { _, day -> day.id }) { _, day ->
                 WorkoutCard(day, onClick, onClickCloseDay)
             }
