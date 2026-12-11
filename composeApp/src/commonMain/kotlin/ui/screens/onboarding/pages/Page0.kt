@@ -16,11 +16,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,20 +30,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import kegel_multi.composeapp.generated.resources.Res
 import kegel_multi.composeapp.generated.resources.app_icon
-import kegel_multi.composeapp.generated.resources.enter
 import kegel_multi.composeapp.generated.resources.go
 import kegel_multi.composeapp.generated.resources.goal_harder_erections
 import kegel_multi.composeapp.generated.resources.goal_longer_sex
 import kegel_multi.composeapp.generated.resources.goal_stronger_orgasms
-import kegel_multi.composeapp.generated.resources.have_account
 import kegel_multi.composeapp.generated.resources.health_line
 import kegel_multi.composeapp.generated.resources.kegel_recommender
 import kegel_multi.composeapp.generated.resources.mayo_clinic
@@ -157,33 +150,6 @@ fun Page0(
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = stringResource(Res.string.have_account),
-                    fontSize = 14.tdp,
-                    fontWeight = FontWeight.Medium,
-                    color = ui.theme.Ink,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                Text(
-                    text = buildAnnotatedString {
-                        append(stringResource(Res.string.enter))
-                        withLink(LinkAnnotation.Url("")) {
-                            append("")
-                        }
-                    },
-                    fontSize = 14.tdp,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.tertiary,
-                    textAlign = TextAlign.Center
-                )
-            }
         }
     }
 }
