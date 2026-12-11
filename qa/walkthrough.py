@@ -1,5 +1,7 @@
 """Walk the debug build on a dedicated Android emulator with fresh app data."""
 import re
+import sqlite3
+import tempfile
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -151,7 +153,16 @@ click(nxt)
 tap("Yes")
 tap("Finish")
 expect("Training days: 0 of 3")
-expect("0%")
+def day_progress():
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / "progress.db"
+        with path.open("wb") as target:
+            subprocess.run(["adb","exec-out","run-as",PACKAGE,"cat","databases/AppDatabase.db"],stdout=target,check=True)
+        with sqlite3.connect(path) as db:
+            return db.execute("SELECT progress,state FROM days WHERE number=1").fetchone()
+
+assert day_progress()[0] == 0, day_progress()
+print("PASS skipped day remains at 0%")
 tap("Open current workout")
 tap("Start")
 expect("STOP")
@@ -174,6 +185,8 @@ else:
 expect("Training days: 1 of 3")
 restart()
 expect("Training days: 1 of 3")
+assert day_progress()[0] == 100, day_progress()
+print("PASS day 1 persisted at 100%; map:",labels(screen()))
 tap("Before your workout", scroll=True)
 for question, beginning in [("How can I find my pelvic floor muscles?", "Imagine holding"),
                             ("What should I do between contractions?", "Gently release"),
