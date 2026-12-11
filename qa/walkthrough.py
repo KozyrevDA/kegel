@@ -81,13 +81,16 @@ def exercise_controls():
             continue
         x, y, _, bottom = map(int, re.findall(r"\d+", n.get("bounds")))
         rows.setdefault((y + bottom) // 2, []).append((x, n))
-    return [n for _, n in sorted(next(r for r in rows.values() if len(r) == 3), key=lambda v: v[0])]
+    matches = [r for _, r in sorted(rows.items(), reverse=True) if len(r) == 3]
+    if not matches:
+        raise AssertionError(("workout controls", {k: len(v) for k,v in rows.items()}))
+    return [n for _, n in sorted(matches[0], key=lambda v: v[0])]
 
 
 apk, = Path("composeApp/build/outputs/apk/debug").glob("*.apk")
 adb("install", str(apk))
 shell("wm", "size", "1080x2400")
-shell("wm", "density", "390")
+shell("wm", "density", "320")
 shell("svc", "power", "stayon", "true")
 launch()
 options = ["Have more intense orgasms", "18–30", "18-30", "Normal", "No", "Later",
@@ -102,7 +105,14 @@ for _ in range(42):
     choices = (options if page != previous else []) + ["Continue", "Start"]
     button = next((n for t in choices if (n := find(nodes, t)) is not None), None)
     if button is None:
-        raise AssertionError((page, texts))
+        for _ in range(5):
+            shell("input", "swipe", "530", "2060", "530", "710", "450")
+            nodes = screen()
+            button = next((n for t in choices if (n := find(nodes, t)) is not None), None)
+            if button is not None:
+                break
+        if button is None:
+            raise AssertionError((page, labels(nodes)))
     print("Onboarding", page)
     click(button)
     previous = page
@@ -128,6 +138,7 @@ for question, beginning in [("How can I find my pelvic floor muscles?", "Imagine
     print("PASS", question)
 restart()
 tap("Open current workout")
+shell("input","swipe","500","2000","500","1200","350")
 prev, pause, nxt = exercise_controls()
 click(nxt)
 click(prev)
