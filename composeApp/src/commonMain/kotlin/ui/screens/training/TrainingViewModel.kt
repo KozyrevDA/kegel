@@ -95,6 +95,8 @@ class TrainingViewModel(
     }
 
     fun onClickPrevButton() {
+        if (_trainingState.value.trainingCurrent <= 1) return
+        trainingJob?.cancel()
         _trainingState.value = _trainingState.value.run {
             val trainingCurrentUpd = trainingCurrent - 1
             if (trainingCurrentUpd < 1) return
@@ -157,6 +159,7 @@ class TrainingViewModel(
     }
 
     fun onClickNextButton() {
+        trainingJob?.cancel()
         _trainingState.value = _trainingState.value.run {
             val trainingCurrentUpd = trainingCurrent + 1
             if (trainingCurrentUpd > trainingMax) {
@@ -275,9 +278,8 @@ class TrainingViewModel(
     }
 
     private fun dayComplete() {
-        if ((1.._trainingState.value.trainingMax).all { it in _day.value.passTrainings }) {
-            analytics.Funnel.track(analytics.Event.FIRST_COMPLETE)
-        }
+        if (!(1.._trainingState.value.trainingMax).all { it in _day.value.passTrainings }) return
+        analytics.Funnel.track(analytics.Event.FIRST_COMPLETE)
         _day.value = _day.value.run {
             copy(
                 state = Day.State.COMPLETED,

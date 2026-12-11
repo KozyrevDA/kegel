@@ -145,23 +145,20 @@ class AppRepository(
         val firstLaunchDate = Instant.fromEpochMilliseconds(firstLaunchDateMillis)
             .toLocalDateTime(TimeZone.currentSystemDefault()).date
         val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-        var currentDate = today.minus(1, DateTimeUnit.DAY)
-
+        var currentDate = today
         while (currentDate >= firstLaunchDate) {
-            val dayProgress = database.getDayProgressByDate(
+            val state = database.getDayProgressByDate(
                 dayOfMonth = currentDate.dayOfMonth,
                 monthNumber = currentDate.monthNumber,
                 year = currentDate.year
-            )?.toModel() ?: return dayInRow
+            )?.toModel()?.state
 
-            if (dayProgress.state == DayProgress.State.COMPLETED) {
-                dayInRow++
-                currentDate = currentDate.minus(1, DateTimeUnit.DAY)
-            } else if (dayProgress.state == DayProgress.State.FROZEN) {
-                currentDate = currentDate.minus(1, DateTimeUnit.DAY)
-            } else {
-                break
+            when {
+                state == DayProgress.State.COMPLETED -> dayInRow++
+                state == DayProgress.State.FROZEN || currentDate == today -> Unit
+                else -> break
             }
+            currentDate = currentDate.minus(1, DateTimeUnit.DAY)
         }
 
         return dayInRow
@@ -169,7 +166,7 @@ class AppRepository(
 
     fun calcStrength(): Int {
         val dayInRow = calcDayInRow()
-        val daysSinceInstall = daysSinceInstall()
+        val daysIncludingToday = daysSinceInstall() + 1
         val trainingState = TrainingState.default()
         val daysProgressList = getLast7DaysProgress()
         val passTrainingCount = daysProgressList.sumOf { dayProgress ->
@@ -181,8 +178,8 @@ class AppRepository(
             (((trainingState.trainingTimeMaxMillis + trainingState.restTimeMaxMillis)
                     * trainingState.repeatsMax) * passTrainingCount) / 60_000F
 
-        return if (dayInRow > 0 && daysSinceInstall > 0) {
-            ((dayInRow.toFloat() / daysSinceInstall) * timeTotalCurrentMinutes).roundToInt()
+        return if (dayInRow > 0 && daysIncludingToday > 0) {
+            ((dayInRow.toFloat() / daysIncludingToday) * timeTotalCurrentMinutes).roundToInt()
         } else 0
     }
 
