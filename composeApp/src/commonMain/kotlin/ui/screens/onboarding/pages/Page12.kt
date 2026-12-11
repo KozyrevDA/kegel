@@ -128,7 +128,7 @@ fun Page12(
                         coord.size.height.toDp() + 12.dp
                     }
                 },
-            isActive = selected != null && selected != 1,
+            isActive = selected != null,
             onClick = { selected?.let { onNextPage(it) } }
         )
     }
