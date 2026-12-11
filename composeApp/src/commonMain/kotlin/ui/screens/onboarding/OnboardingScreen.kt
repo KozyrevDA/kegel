@@ -74,8 +74,10 @@ fun OnboardingScreen(
     val onboardingDataState by viewModel.onboardingData.collectAsState(Dispatchers.Main)
 
     LaunchedEffect(onboardingDataState.currentPage) {
+        analytics.Funnel.step(onboardingDataState.currentPage)
         if (onboardingDataState.currentPage >= 20) {
             viewModel.saveOnboardingData()
+            analytics.Funnel.track(analytics.Event.READY)
             navigationActions.navigateToCreatePlanScreen(popUpTo = true)
         }
     }
@@ -137,7 +139,7 @@ private fun OnboardingScreenContent(
                     modifier = Modifier.align(Alignment.End),
                     text = "$currentPage/$maxPages",
                     fontSize = 16.tdp,
-                    color = Color.Black,
+                    color = ui.theme.Ink,
                     fontWeight = FontWeight.Medium
                 )
             }
@@ -154,6 +156,7 @@ private fun OnboardingScreenContent(
             ) {
                 Image(
                     imageVector = vectorResource(Res.drawable.ic_back_arrow),
+                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(ui.theme.Ink),
                     contentDescription = null
                 )
             }
@@ -268,32 +271,14 @@ private fun ProgressBar(
         label = "top_progress_animation"
     )
 
-    Box(modifier = modifier.height(8.dp)) {
-        Box(
-            modifier = modifier
-                .fillMaxHeight()
-                .clip(shape)
-                .background(
-                    brush = Brush.verticalGradient(listOf(PurpleAccent, DeepIndigo)),
-                    shape = shape
-                )
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .fillMaxHeight()
-                .padding(1.dp)
-                .background(
-                    color = MaterialTheme.colorScheme.background,
-                    shape = shape
-                )
-        )
+    Box(modifier = modifier.height(6.dp)) {
+        Box(Modifier.fillMaxSize().background(ui.theme.DividerGray, shape))
         Box(
             modifier = Modifier
                 .fillMaxWidth(animatedProgress)
                 .fillMaxHeight()
                 .clip(shape)
-                .background(Brush.verticalGradient(listOf(PurpleAccent, DeepIndigo)))
+                .background(Brush.horizontalGradient(listOf(PurpleAccent, DeepIndigo)))
         )
     }
 }

@@ -1,5 +1,8 @@
 package ui.screens.onboarding.pages
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -62,14 +65,14 @@ fun Page0(
 ) {
     var selected by remember { mutableStateOf(goal) }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceBetween) {
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(24.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Image(
-                modifier = Modifier.clip(CircleShape),
+                modifier = Modifier.padding(top = 12.dp).size(76.dp).clip(RoundedCornerShape(20.dp)),
                 painter = painterResource(Res.drawable.app_icon),
                 contentDescription = null
             )
@@ -79,7 +82,7 @@ fun Page0(
                 text = stringResource(Res.string.kegel_recommender),
                 fontSize = 18.tdp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black,
+                color = ui.theme.Ink,
                 textAlign = TextAlign.Center
             )
 
@@ -99,7 +102,7 @@ fun Page0(
                 text = stringResource(Res.string.start_with_u_goal),
                 fontSize = 20.tdp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black,
+                color = ui.theme.Ink,
                 textAlign = TextAlign.Center
             )
 
@@ -133,16 +136,16 @@ fun Page0(
 
         Column(
             modifier = Modifier
-                .padding(bottom = 12.dp)
-                .align(Alignment.BottomCenter),
+                .padding(top = 20.dp, bottom = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            analytics.MeasurementChoice { analytics.Funnel.step(0) }
             Button(
                 modifier = Modifier.size(320.dp, 55.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = BrightBlue,
-                    contentColor = MaterialTheme.colorScheme.background
+                    contentColor = Color.White
                 ),
                 enabled = selected != null,
                 onClick = { selected?.let { onNextPage(it) } }
@@ -162,7 +165,7 @@ fun Page0(
                     text = stringResource(Res.string.have_account),
                     fontSize = 14.tdp,
                     fontWeight = FontWeight.Medium,
-                    color = Color.Black,
+                    color = ui.theme.Ink,
                     textAlign = TextAlign.Center
                 )
 
@@ -193,6 +196,6 @@ private fun RowScope.LogoClinic(painter: Painter) {
         modifier = Modifier
             .weight(1F)
             .height(52.dp)
-            .background(MaterialTheme.colorScheme.background)
+            .background(Color.White, RoundedCornerShape(10.dp)).padding(4.dp)
     )
 }

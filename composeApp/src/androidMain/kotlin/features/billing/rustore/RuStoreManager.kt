@@ -1,6 +1,5 @@
 package features.billing.rustore
 
-import AndroidSharedPreferences
 import PURCHASE_FOREVER_ID_RU_STORE
 import PURCHASE_SUB_MONTH_ID_RU_STORE
 import PURCHASE_SUB_YEAR_ID_RU_STORE
@@ -38,7 +37,6 @@ private val PREMIUM_PRODUCT_IDS = listOf(
 
 class RuStoreManager(
     private val appContext: Context,
-    private val sharedPreferences: AndroidSharedPreferences,
 ) {
     /* Pay SDK инициализируется автоматически через meta-data манифеста
     (console_app_id_value / sdk_pay_scheme_value), поэтому клиент получаем лениво */
@@ -46,6 +44,15 @@ class RuStoreManager(
         get() = RuStorePayClient.instance
 
     private val reviewManager = RuStoreReviewManagerFactory.create(appContext)
+    private val invoices = analytics.InvoiceFilter { hash ->
+        val prefs = appContext.getSharedPreferences("conversion_receipts", 0)
+        synchronized(this) {
+            if (prefs.contains(hash)) false else {
+                prefs.edit().putBoolean(hash, true).apply()
+                true
+            }
+        }
+    }
 
     fun onNewIntent(intent: Intent?) {
         runCatching {
@@ -56,7 +63,7 @@ class RuStoreManager(
     }
 
     suspend fun initStoreProductRuStore(): List<Product> {
-        if (!checkPurchasesAvailability(forced = true))
+        if (!checkPurchasesAvailability())
             return emptyList()
 
         return suspendCoroutine { continuation ->
@@ -84,8 +91,10 @@ class RuStoreManager(
         handlePurchaseCancelledRuStore: () -> Unit,
         purchaseProblemError: (errorCode: Int?) -> Unit,
     ) {
-        if (!checkPurchasesAvailability(forced = true, context = context))
+        if (!checkPurchasesAvailability(context))
             return
+
+        analytics.Funnel.track(analytics.Event.CHECKOUT)
 
         payClient.getPurchaseInteractor()
             .purchase(
@@ -94,19 +103,20 @@ class RuStoreManager(
                 )
             )
             .addOnSuccessListener { result ->
-                sharedPreferences.putForcedCheck(true)
-                Log.d(
-                    TAG, "buySubscriptionRuStore(), purchase Success " +
-                            "purchase: ${result.productId.value}," +
-                            " orderId : ${result.orderId?.value}"
-                )
+                Log.d(TAG, "RuStore purchase completed for ${result.productId.value}")
+                runCatching {
+                    if (result.productId.value == productId &&
+                        invoices.accept(result.invoiceId?.value?.toString(), result.sandbox != false)) {
+                        analytics.Funnel.track(analytics.Event.SUCCESS)
+                    }
+                }
                 handlePurchaseSuccessRuStore()
             }
             .addOnFailureListener { throwable: Throwable ->
-                sharedPreferences.putForcedCheck(true)
                 when (throwable) {
                     is RuStorePaymentException.ProductPurchaseCancelled -> {
                         Log.d(TAG, "buySubscriptionRuStore(), purchase Cancelled")
+                        analytics.Funnel.track(analytics.Event.CANCEL)
                         handlePurchaseCancelledRuStore()
                     }
 
@@ -120,19 +130,23 @@ class RuStoreManager(
                         активен у пользователя — считаем покупку доступной*/
                         checkProductOwned(
                             productId = productId,
-                            onOwned = handlePurchaseAlreadyAvailableRuStore,
-                            onNotOwned = { purchaseProblemError(null) }
+                            onOwned = {
+                                analytics.Funnel.track(analytics.Event.RESTORED)
+                                handlePurchaseAlreadyAvailableRuStore()
+                            },
+                            onNotOwned = {
+                                analytics.Funnel.track(analytics.Event.FAILURE)
+                                purchaseProblemError(null)
+                            }
                         )
                     }
                 }
             }
     }
 
-    suspend fun checkingSubscribeRuStore(
-        forced: Boolean = sharedPreferences.getForcedCheck(),
-    ): Boolean {
-        if (!checkPurchasesAvailability(forced = forced))
-            return false
+    suspend fun checkingSubscribeRuStore(): Boolean? {
+        if (!checkPurchasesAvailability())
+            return null
 
         return suspendCoroutine { continuation ->
             getAllPurchases(
@@ -149,7 +163,7 @@ class RuStoreManager(
                 },
                 onError = { throwable ->
                     Log.d(TAG, "initSubscriptionInfo(), error : ${throwable.message}")
-                    continuation.resume(false)
+                    continuation.resume(null)
                 }
             )
         }
@@ -163,29 +177,31 @@ class RuStoreManager(
         onResult: (List<Purchase>) -> Unit,
         onError: (Throwable) -> Unit,
     ) {
-        payClient.getPurchaseInteractor()
-            .getPurchases()
-            .addOnSuccessListener { purchases: List<Purchase> ->
-                Log.d(TAG, "getAllPurchases(), payPurchases : ${purchases.map { it.logString() }}")
-                payClient.getPurchaseInteractor()
-                    .getBillingSubscriptions()
-                    .addOnSuccessListener { billingSubscriptions ->
-                        Log.d(
-                            TAG, "getAllPurchases(), billingSubscriptions : " +
-                                    "${billingSubscriptions.map { it.logString() }}"
-                        )
-                        onResult(purchases + billingSubscriptions)
-                    }
-                    .addOnFailureListener { throwable ->
-                        Log.d(TAG, "getAllPurchases(), billingSubscriptions error : ${throwable.message}")
-                        onResult(purchases)
-                    }
+        fun loadLegacy(pay: Result<List<Purchase>>) {
+            fun finish(legacy: Result<List<Purchase>>) {
+                mergePurchaseResults(pay, legacy) { it.grantsPremium() }
+                    .fold(onResult, onError)
             }
-            .addOnFailureListener(onError)
-    }
 
-    private fun Purchase.logString(): String =
-        "${productIdValue()}/${javaClass.simpleName}/${statusValue()}"
+            val task = try {
+                payClient.getPurchaseInteractor().getBillingSubscriptions()
+            } catch (error: Exception) {
+                finish(Result.failure(error))
+                return
+            }
+            task.addOnSuccessListener { finish(Result.success(it)) }
+                .addOnFailureListener { finish(Result.failure(it)) }
+        }
+
+        val task = try {
+            payClient.getPurchaseInteractor().getPurchases()
+        } catch (error: Exception) {
+            loadLegacy(Result.failure(error))
+            return
+        }
+        task.addOnSuccessListener { loadLegacy(Result.success(it)) }
+            .addOnFailureListener { loadLegacy(Result.failure(it)) }
+    }
 
     fun isInstalledFromRuStore(): Boolean = with(appContext) {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -262,17 +278,12 @@ class RuStoreManager(
         }, OWNED_RECHECK_DELAY_MILLIS)
     }
 
-    private fun checkPurchasesAvailability(
-        forced: Boolean,
-        context: Context? = null,
-    ): Boolean {
+    private fun checkPurchasesAvailability(context: Context? = null): Boolean {
         val isRuStoreInstalled = RuStoreUtils.isRuStoreInstalled(appContext)
-
-        return if (!isRuStoreInstalled) {
-            sharedPreferences.putForcedCheck(false)
+        if (!isRuStoreInstalled) {
             context?.let { RuStoreUtils.openRuStoreDownloadInstruction(it) }
-            false
-        } else forced
+        }
+        return isRuStoreInstalled
     }
 
     private fun Purchase.productIdValue(): String? = when (this) {
@@ -280,13 +291,6 @@ class RuStoreManager(
         is ProductPurchase -> productId.value
         is BillingSubscription -> productId.value
         else -> null
-    }
-
-    private fun Purchase.statusValue(): String = when (this) {
-        is SubscriptionPurchase -> status.name
-        is ProductPurchase -> status.name
-        is BillingSubscription -> status.name
-        else -> "UNKNOWN"
     }
 
     /*Премиум даёт либо активная подписка, либо купленный non-consumable продукт "навсегда".
@@ -309,5 +313,20 @@ class RuStoreManager(
                             status == ProductPurchaseStatus.PAID)
 
         else -> false
+    }
+}
+
+// A partial response can prove access, but cannot prove that access expired.
+internal fun <T> mergePurchaseResults(
+    pay: Result<List<T>>,
+    legacy: Result<List<T>>,
+    grantsAccess: (T) -> Boolean,
+): Result<List<T>> {
+    val purchases = pay.getOrNull().orEmpty() + legacy.getOrNull().orEmpty()
+    val failure = pay.exceptionOrNull() ?: legacy.exceptionOrNull()
+    return if (failure != null && purchases.none(grantsAccess)) {
+        Result.failure(failure)
+    } else {
+        Result.success(purchases)
     }
 }

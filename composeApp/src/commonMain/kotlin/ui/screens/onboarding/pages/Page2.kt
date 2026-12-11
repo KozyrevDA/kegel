@@ -39,7 +39,7 @@ fun Page2(
         text = stringResource(Res.string.choose_body_type),
         fontSize = 24.tdp,
         fontWeight = FontWeight.Medium,
-        color = Color.Black,
+        color = ui.theme.Ink,
         textAlign = TextAlign.Center
     )
 

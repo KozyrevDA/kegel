@@ -12,7 +12,6 @@ import getPlatform
 import getRuStoreProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import utils.week.MidnightManager
 
 class MapViewModel(
@@ -25,7 +24,6 @@ class MapViewModel(
     private val _dayInRowCount = MutableStateFlow(appRepository.calcDayInRow())
     private val _strength = MutableStateFlow(appRepository.calcStrength())
     private val _duration = MutableStateFlow(appRepository.calcDurationMillis())
-    private val _isSub = MutableStateFlow(false)
     val days = _days.asStateFlow()
     val daysProgressWeek = _daysProgressWeek.asStateFlow()
     val dayInRowCount = _dayInRowCount.asStateFlow()
@@ -44,7 +42,6 @@ class MapViewModel(
     }
 
     fun update() {
-        collectSubscriprion()
         updateDaysList()
         openNextDay()
         generateNewDays()
@@ -61,7 +58,7 @@ class MapViewModel(
     }
 
     fun isNeedSub(day: Day, onResult: (Boolean) -> Unit) {
-        if (_isSub.value) {
+        if (getRuStoreProvider()?.subFlow?.value == true || (getPlatform().name == Platform.Name.ANDROID && day.number == 1)) {
             onResult(false)
             return
         }
@@ -113,14 +110,6 @@ class MapViewModel(
     private fun cancelTodayNotificationIOS() {
         if (getPlatform().name == Platform.Name.IOS) {
             getNotificationsPlatform().cancelTodayNotificationIOS()
-        }
-    }
-
-    private fun collectSubscriprion() {
-        viewModelScope.launch {
-            getRuStoreProvider()?.subFlow?.collect { isSub ->
-                _isSub.value = isSub
-            }
         }
     }
 }

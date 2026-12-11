@@ -23,6 +23,9 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.ui.graphics.Brush
+import kegel_multi.composeapp.generated.resources.completed
+import kegel_multi.composeapp.generated.resources.start
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult.ActionPerformed
@@ -166,22 +169,25 @@ private fun MapScreenContent(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceAround,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             CardMap(
+                modifier = Modifier.weight(1f).height(104.dp),
                 value = dayInRowCount.toString(),
                 text = stringResource(Res.string.days_in_a_row),
                 color = SoftCream,
                 icon = vectorResource(Res.drawable.ic_flame_keggle)
             )
             CardMap(
+                modifier = Modifier.weight(1f).height(104.dp),
                 value = strength.toString(),
                 text = stringResource(Res.string.strength),
                 color = LightPeriwinkle,
                 icon = vectorResource(Res.drawable.ic_power_keggle)
             )
             CardMap(
+                modifier = Modifier.weight(1f).height(104.dp),
                 value = durationMinutes.toString(),
                 text = stringResource(Res.string.duration),
                 color = PaleBlue,
@@ -401,12 +407,21 @@ private fun DaysMap(
     val lazyListState = rememberLazyListState(
         initialFirstVisibleItemIndex = (lastOpenDayNumber - 2).coerceAtLeast(0)
     )
-    val dayOffsets = remember { mutableListOf<Dp>() }
-
-    days.forEach { _ ->
-        val dOffset = (-30..30).random().dp
-        dayOffsets.add(dOffset)
+    if (ui.theme.storeStyle) {
+        LazyColumn(
+            modifier = modifier,
+            state = lazyListState,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(bottom = 24.dp)
+        ) {
+            itemsIndexed(days, key = { _, day -> day.id }) { _, day ->
+                WorkoutCard(day, onClick, onClickCloseDay)
+            }
+        }
+        return
     }
+
+    val dayOffsets = remember(days.size) { List(days.size) { (-30..30).random().dp } }
 
     LaunchedEffect(Unit) {
         if ((0..4).all { it != lastOpenDayNumber }) {
@@ -520,6 +535,50 @@ private fun DayCircle(
                 strokeCap = StrokeCap.Butt,
                 gapSize = 0.dp
             )
+        }
+    }
+}
+@Composable
+private fun WorkoutCard(day: Day, onClick: (Day) -> Unit, onLocked: () -> Unit) {
+    val open = day.state == Day.State.OPEN
+    val locked = day.state == Day.State.CLOSE
+    val shape = RoundedCornerShape(22.dp)
+    val progress = day.progress.coerceIn(0, 100)
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(shape)
+            .background(Brush.horizontalGradient(listOf(
+                if (open) Color(0xFF402328) else ui.theme.Graphite, Color(0xFF191B21)
+            )))
+            .border(1.dp, if (open) ui.theme.Ember else DividerGray, shape)
+            .clickable(enabled = open || locked) { if (locked) onLocked() else onClick(day) }
+            .padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                modifier = Modifier.fillMaxSize(), progress = { progress / 100f },
+                strokeWidth = 4.dp, trackColor = Color(0xFF444751),
+                color = ui.theme.Coral, strokeCap = StrokeCap.Round
+            )
+            if (locked) {
+                Image(vectorResource(Res.drawable.ic_day_close), null, Modifier.size(36.dp))
+            } else {
+                Text("$progress%", fontSize = 14.tdp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(Res.string.day) + " " + day.number,
+                color = if (locked) ui.theme.Mist else White,
+                fontSize = 21.tdp, fontWeight = FontWeight.Bold)
+            if (open) {
+                Text(stringResource(Res.string.start),
+                    modifier = Modifier.background(ui.theme.Ember, RoundedCornerShape(50))
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    color = White, fontWeight = FontWeight.SemiBold, fontSize = 14.tdp)
+            } else if (!locked) {
+                Text(stringResource(Res.string.completed), color = ui.theme.Mist)
+            }
         }
     }
 }

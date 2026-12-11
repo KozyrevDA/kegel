@@ -15,10 +15,8 @@ class AndroidApp : Application() {
     override fun onCreate() {
         super.onCreate()
         INSTANCE = this
-        ruStoreManager = RuStoreManager(
-            appContext = this,
-            sharedPreferences = sharedPreferences
-        )
+        analytics.Attribution(this).install()
+        ruStoreManager = RuStoreManager(appContext = this)
         createChannelsAndroid()
     }
 

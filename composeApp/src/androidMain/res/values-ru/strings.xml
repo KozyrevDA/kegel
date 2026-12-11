@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="rustore_checkout_failed">RuStore не подтвердил покупку. Проверьте раздел покупок в RuStore перед повторной попыткой.</string>
     <string name="title_notification">🕖 Напоминание: не забудьте про тренировку сегодня!</string>
     <string name="message_notification">Завершите упражнение, чтобы сохранить ваш прогресс.</string>
 </resources>

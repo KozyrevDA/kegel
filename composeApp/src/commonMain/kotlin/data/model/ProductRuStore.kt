@@ -84,6 +84,7 @@ data class ProductSubscriptionRuStore(
     val introductoryPrice: String?,
     val introductoryPriceAmount: String?,
     val introductoryPricePeriod: SubscriptionPeriodRuStore?,
+    val renewalPriceLabel: String? = null,
 )
 
 data class SubscriptionPeriodRuStore(

@@ -62,7 +62,7 @@ fun Page3(onNextPage: () -> Unit) {
                 },
                 fontSize = 24.tdp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black,
+                color = ui.theme.Ink,
                 textAlign = TextAlign.Center
             )
 
@@ -73,7 +73,7 @@ fun Page3(onNextPage: () -> Unit) {
                 text = stringResource(Res.string.develop_science),
                 fontSize = 18.tdp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black,
+                color = ui.theme.Ink,
                 textAlign = TextAlign.Center
             )
 

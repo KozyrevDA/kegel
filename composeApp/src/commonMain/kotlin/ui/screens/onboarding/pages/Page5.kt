@@ -39,7 +39,7 @@ fun Page5(
         text = stringResource(Res.string.question_erection),
         fontSize = 24.tdp,
         fontWeight = FontWeight.Medium,
-        color = Color.Black,
+        color = ui.theme.Ink,
         textAlign = TextAlign.Center
     )
 

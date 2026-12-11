@@ -38,7 +38,7 @@ fun Page6(
         text = stringResource(Res.string.used_erection_pills),
         fontSize = 20.tdp,
         fontWeight = FontWeight.Medium,
-        color = Color.Black,
+        color = ui.theme.Ink,
         textAlign = TextAlign.Center
     )
 

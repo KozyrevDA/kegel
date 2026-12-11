@@ -84,7 +84,7 @@ fun Page7(onNextPage: (result: Int) -> Unit) {
                 text = stringResource(Res.string.notification_need_title),
                 fontSize = 20.tdp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black,
+                color = ui.theme.Ink,
                 textAlign = TextAlign.Center
             )
 
@@ -93,7 +93,7 @@ fun Page7(onNextPage: (result: Int) -> Unit) {
                 text = stringResource(Res.string.notification_need_desc),
                 fontSize = 16.tdp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Black,
+                color = ui.theme.Ink,
                 textAlign = TextAlign.Center
             )
         }
@@ -112,7 +112,7 @@ fun Page7(onNextPage: (result: Int) -> Unit) {
                 modifier = Modifier.size(320.dp, 55.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = BrightBlue,
-                    contentColor = MaterialTheme.colorScheme.background
+                    contentColor = Color.White
                 ),
                 onClick = {
                     coroutineScope.launch {
@@ -143,7 +143,7 @@ fun Page7(onNextPage: (result: Int) -> Unit) {
                 modifier = Modifier.size(320.dp, 55.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Transparent,
-                    contentColor = Color.Black
+                    contentColor = ui.theme.Ink
                 ),
                 onClick = { onNextPage(0) }
             ) {

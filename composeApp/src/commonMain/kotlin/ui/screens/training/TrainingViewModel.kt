@@ -190,6 +190,7 @@ class TrainingViewModel(
     }
 
     private fun initTraining() {
+        analytics.Funnel.track(analytics.Event.FIRST_USE)
         trainingJob?.cancel()
 
         trainingJob = viewModelScope.launch {
@@ -274,6 +275,9 @@ class TrainingViewModel(
     }
 
     private fun dayComplete() {
+        if ((1.._trainingState.value.trainingMax).all { it in _day.value.passTrainings }) {
+            analytics.Funnel.track(analytics.Event.FIRST_COMPLETE)
+        }
         _day.value = _day.value.run {
             copy(
                 state = Day.State.COMPLETED,

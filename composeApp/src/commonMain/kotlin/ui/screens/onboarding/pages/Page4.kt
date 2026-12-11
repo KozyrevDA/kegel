@@ -43,7 +43,7 @@ fun Page4(
         text = stringResource(Res.string.have_you_heard),
         fontSize = 20.tdp,
         fontWeight = FontWeight.Medium,
-        color = Color.Black,
+        color = ui.theme.Ink,
         textAlign = TextAlign.Center
     )
 
@@ -98,7 +98,7 @@ fun Page4(
             text = stringResource(Res.string.pelvic_floor_muscles_desc),
             fontSize = 15.tdp,
             fontWeight = FontWeight.Normal,
-            color = Color.Black
+            color = ui.theme.Ink
         )
     }
 }

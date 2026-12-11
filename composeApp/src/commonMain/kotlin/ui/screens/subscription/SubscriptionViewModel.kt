@@ -10,6 +10,7 @@ import data.model.ProductRuStore
 import data.model.ProductSubscriptionRuStore
 import getPlatform
 import getRuStoreProvider
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +26,7 @@ class SubscriptionViewModel : ViewModel() {
     private val _productSubRuStoreMonth = MutableStateFlow<ProductSubscriptionRuStore?>(null)
     private val _productSubRuStoreYear = MutableStateFlow<ProductSubscriptionRuStore?>(null)
     private val _isSub = MutableStateFlow(false)
+    private val _storeProducts = MutableStateFlow<List<ProductRuStore>?>(null)
     private val ruStoreProvider = getRuStoreProvider()
     val priceMonth = _priceMonth.asStateFlow()
     val priceYear = _priceYear.asStateFlow()
@@ -34,14 +36,27 @@ class SubscriptionViewModel : ViewModel() {
     val productSubRuStoreMonth = _productSubRuStoreMonth.asStateFlow()
     val productSubRuStoreYear = _productSubRuStoreYear.asStateFlow()
     val isSub = _isSub.asStateFlow()
+    val storeProducts = _storeProducts.asStateFlow()
 
     init {
         collectSubscriprion()
+        if (getPlatform().name == Platform.Name.ANDROID) {
+            loadProducts()
+        }
+    }
+
+    fun loadProducts() {
+        _storeProducts.value = null
         viewModelScope.launch(Dispatchers.Default) {
-            if (getPlatform().name == Platform.Name.ANDROID) {
-                val productsRuStore = ruStoreProvider?.initStoreProductRuStore() ?: return@launch
-                getPricesRuStore(productsRuStore)
+            val products = try {
+                ruStoreProvider?.initStoreProductRuStore().orEmpty()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emptyList()
             }
+            getPricesRuStore(products)
+            _storeProducts.value = products
         }
     }
 

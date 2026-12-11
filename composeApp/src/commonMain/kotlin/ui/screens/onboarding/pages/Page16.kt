@@ -43,7 +43,7 @@ fun Page16(
         text = stringResource(Res.string.question_frequent_urination),
         fontSize = 20.tdp,
         fontWeight = FontWeight.Medium,
-        color = Color.Black,
+        color = ui.theme.Ink,
         textAlign = TextAlign.Center
     )
 
@@ -98,7 +98,7 @@ fun Page16(
             text = stringResource(Res.string.frequent_urination_desc),
             fontSize = 15.tdp,
             fontWeight = FontWeight.Normal,
-            color = Color.Black
+            color = ui.theme.Ink
         )
     }
 }

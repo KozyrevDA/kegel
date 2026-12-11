@@ -58,7 +58,10 @@ fun CreatePlanScreen(
     viewModel: CreatePlanViewModel = koinViewModel(),
 ) {
     CreatePlanScreenContent(
-        onNextPage = { navigationActions.navigateToSubscriptionScreen(popUpTo = true) }
+        onNextPage = {
+            analytics.Funnel.track(analytics.Event.PLAN)
+            navigationActions.navigateToSubscriptionScreen(popUpTo = true)
+        }
     )
 }
 

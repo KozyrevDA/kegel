@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.widget.Toast
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -25,14 +26,14 @@ import app.App
 import app.Constants.VERSION_CODE_ANDROID_15
 import com.google.accompanist.systemuicontroller.rememberSystemUiController
 import kotlinx.coroutines.launch
-import ui.theme.White
+import ui.theme.Night
 
 class MainActivity : FragmentActivity() {
     private val ruStoreManager = AndroidApp.INSTANCE.ruStoreManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdgeDarkIcons()
+        enableEdgeToEdgeLightIcons()
 
         if (savedInstanceState == null) {
             ruStoreManager.onNewIntent(intent)
@@ -65,7 +66,7 @@ class MainActivity : FragmentActivity() {
             enableEdgeToEdgeLightIcons()
             hideNavAndroid()
         } else {
-            enableEdgeToEdgeDarkIcons()
+            enableEdgeToEdgeLightIcons()
             showNavAndroid()
         }
     }
@@ -113,20 +114,11 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    private fun enableEdgeToEdgeDarkIcons() {
-        if (Build.VERSION.SDK_INT >= VERSION_CODE_ANDROID_15) {
-            enableEdgeToEdge(
-                statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-                navigationBarStyle = SystemBarStyle.light(White.toArgb(), White.toArgb())
-            )
-        }
-    }
-
     private fun enableEdgeToEdgeLightIcons() {
         if (Build.VERSION.SDK_INT >= VERSION_CODE_ANDROID_15) {
             enableEdgeToEdge(
                 statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-                navigationBarStyle = SystemBarStyle.dark(White.toArgb())
+                navigationBarStyle = SystemBarStyle.dark(Night.toArgb())
             )
         }
     }
@@ -137,18 +129,17 @@ class MainActivity : FragmentActivity() {
 
         if (Build.VERSION.SDK_INT < VERSION_CODE_ANDROID_15) {
             SideEffect {
-                sysUiController.setStatusBarColor(color = White, darkIcons = true)
-                sysUiController.setNavigationBarColor(color = White, darkIcons = true)
+                sysUiController.setStatusBarColor(color = Night, darkIcons = false)
+                sysUiController.setNavigationBarColor(color = Night, darkIcons = false)
             }
         }
     }
 
     private suspend fun checkSubscribeRuStore() {
-        val result = ruStoreManager.checkingSubscribeRuStore()
-        if (result) {
-            enableSub()
-        } else {
-            disableSub()
+        when (ruStoreManager.checkingSubscribeRuStore()) {
+            true -> enableSub()
+            false -> disableSub()
+            null -> Unit
         }
     }
 
@@ -166,8 +157,10 @@ class MainActivity : FragmentActivity() {
                 context = this@MainActivity,
                 handlePurchaseSuccessRuStore = { enableSub() },
                 handlePurchaseAlreadyAvailableRuStore = { enableSub() },
-                handlePurchaseCancelledRuStore = { disableSub() },
-                purchaseProblemError = { disableSub() }
+                handlePurchaseCancelledRuStore = {},
+                purchaseProblemError = {
+                    Toast.makeText(this@MainActivity, R.string.rustore_checkout_failed, Toast.LENGTH_LONG).show()
+                }
             )
         }
     }

@@ -82,7 +82,7 @@ fun ButtonBottomNav(
                 contentDescription = null,
                 colorFilter = if (isActive) {
                     ColorFilter.tint(MaterialTheme.colorScheme.primary)
-                } else null
+                } else if (ui.theme.storeStyle) ColorFilter.tint(ui.theme.Mist) else null
             )
         }
     }
@@ -99,21 +99,17 @@ fun WhiteBlueButton(
     val shape = RoundedCornerShape(19.dp)
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val backgroundColor = if (isPressed || isSelected) {
-        BrightBlue
-    } else {
-        MaterialTheme.colorScheme.background
+    val backgroundColor = when {
+        isPressed || isSelected -> BrightBlue
+        ui.theme.storeStyle -> ui.theme.Graphite
+        else -> MaterialTheme.colorScheme.background
     }
-    val contentColor = if (isPressed || isSelected) {
-        MaterialTheme.colorScheme.background
-    } else {
-        Color.Black
-    }
+    val contentColor = if (isPressed || isSelected) Color.White else ui.theme.Ink
 
     Button(
-        modifier = modifier.shadow(elevation = 8.dp, shape = shape),
+        modifier = if (ui.theme.storeStyle) modifier else modifier.shadow(elevation = 8.dp, shape = shape),
         shape = shape,
-        border = BorderStroke(1.dp, DividerGray),
+        border = BorderStroke(1.dp, if (ui.theme.storeStyle && (isSelected || isPressed)) ui.theme.Coral else DividerGray),
         colors = ButtonDefaults.buttonColors(
             containerColor = backgroundColor,
             contentColor = contentColor
@@ -136,13 +132,13 @@ fun ContinueButton(
     onClick: () -> Unit = {},
     modifier: Modifier = Modifier.size(320.dp, 55.dp),
 ) {
-    val shape = RoundedCornerShape(15.dp)
+    val shape = RoundedCornerShape(50)
 
     Button(
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier,
         colors = ButtonDefaults.buttonColors(
             containerColor = ScarletRed,
-            contentColor = MaterialTheme.colorScheme.background,
+            contentColor = Color.White,
         ),
         enabled = isActive,
         shape = shape,

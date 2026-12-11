@@ -1,4 +1,15 @@
 <resources>
+    <string name="pay_title">Доступ к тренировкам</string>
+    <string name="pay_access_active">Платный доступ активен. Чтобы продолжить занятия, откройте план.</string>
+    <string name="pay_month">%1$s за месяц</string>
+    <string name="pay_year">%1$s за год</string>
+    <string name="pay_forever">%1$s единоразово</string>
+    <string name="pay_renewal_note">Месячная и годовая подписки продлеваются автоматически по указанной цене. Если у вас есть пробный период или стартовое предложение, RuStore покажет его условия перед оплатой. Отключить автопродление можно в RuStore.</string>
+    <string name="pay_checkout">Продолжить в RuStore</string>
+    <string name="pay_no_prices">Не удалось загрузить цены из RuStore. Попробуйте ещё раз.</string>
+    <string name="pay_retry">Повторить</string>
+    <string name="pay_manage">Управлять подпиской</string>
+    <string name="pay_back_to_plan">Вернуться к плану</string>
     <string name="kegel_recommender">Кегель-упражнения рекомендуют</string>
     <string name="start_with_u_goal">Начните с выбора вашей цели</string>
     <string name="go">НАЧАТЬ</string>
@@ -147,4 +158,5 @@
         <item quantity="many">%1$d дней\nза</item>
         <item quantity="other">%1$d дней\nза</item>
     </plurals>
+    <string name="measurement_choice">Разрешить AppMetrica и VK Рекламе использовать рекламный идентификатор, данные об установке, этапах использования и оформлении доступа для оценки рекламы. Ответы анкеты не передаются. Выбор можно изменить на экране тарифов.</string>
 </resources>

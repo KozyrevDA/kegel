@@ -38,7 +38,7 @@ fun Page17(
         text = stringResource(Res.string.question_incontinence),
         fontSize = 20.tdp,
         fontWeight = FontWeight.Medium,
-        color = Color.Black,
+        color = ui.theme.Ink,
         textAlign = TextAlign.Center
     )
 

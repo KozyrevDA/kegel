@@ -5,6 +5,8 @@ import data.model.ProductStatusRuStore
 import data.model.ProductSubscriptionRuStore
 import data.model.ProductTypeRuStore
 import data.model.SubscriptionPeriodRuStore
+import java.text.NumberFormat
+import java.util.Currency
 import ru.rustore.sdk.pay.model.GracePeriod
 import ru.rustore.sdk.pay.model.MainPeriod
 import ru.rustore.sdk.pay.model.Product
@@ -49,7 +51,14 @@ fun SubscriptionInfo.toMulti(): ProductSubscriptionRuStore {
         как и introductoryPriceAmount в старом billingclient SDK*/
         introductoryPrice = promoPeriod?.price?.let { "${it / 100} ₽" },
         introductoryPriceAmount = promoPeriod?.price?.toString(),
-        introductoryPricePeriod = promoPeriod?.duration?.toSubscriptionPeriodRuStore()
+        introductoryPricePeriod = promoPeriod?.duration?.toSubscriptionPeriodRuStore(),
+        renewalPriceLabel = mainPeriod?.let { period ->
+            runCatching {
+                NumberFormat.getCurrencyInstance().apply {
+                    currency = Currency.getInstance(period.currency)
+                }.format(period.price / 100.0)
+            }.getOrNull()
+        },
     )
 }
 

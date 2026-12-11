@@ -1,4 +1,7 @@
 <resources>
+    <string name="rustore_console_app_id" translatable="false">2063631792</string>
+    <string name="rustore_pay_scheme" translatable="false">com.kegel.men.exercises.rustore.scheme</string>
+    <string name="rustore_checkout_failed">RuStore could not confirm the purchase. Check your purchases in RuStore before trying again.</string>
     <string name="app_name" translatable="false">Kegel</string>
     <string name="channel_notification_name" translatable="false">Notification</string>
     <string name="channel_notification_desc" translatable="false">Push notification channel</string>

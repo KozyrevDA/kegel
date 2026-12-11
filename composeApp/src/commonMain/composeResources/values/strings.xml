@@ -1,4 +1,15 @@
 <resources>
+    <string name="pay_title">Workout access</string>
+    <string name="pay_access_active">Paid access is active. Open the plan to continue training.</string>
+    <string name="pay_month">%1$s per month</string>
+    <string name="pay_year">%1$s per year</string>
+    <string name="pay_forever">%1$s one-time payment</string>
+    <string name="pay_renewal_note">Monthly and yearly subscriptions renew automatically at the displayed price. RuStore will show the terms of any available trial or introductory offer before payment. You can turn off auto-renewal in RuStore.</string>
+    <string name="pay_checkout">Continue in RuStore</string>
+    <string name="pay_no_prices">Could not load prices from RuStore. Please try again.</string>
+    <string name="pay_retry">Try again</string>
+    <string name="pay_manage">Manage subscription</string>
+    <string name="pay_back_to_plan">Back to workout plan</string>
     <string name="kegel_recommender">Kegel exercises are recommended</string>
     <string name="start_with_u_goal">Start by selecting your goal</string>
     <string name="go">START</string>
@@ -146,4 +157,5 @@
         <item quantity="many">%1$d days\nfor</item>
         <item quantity="other">%1$d days\nfor</item>
     </plurals>
+    <string name="measurement_choice">Allow AppMetrica and VK Ads to use the advertising ID, install, usage milestones and checkout events to measure ads. Questionnaire answers are excluded. Change this on the plans screen.</string>
 </resources>

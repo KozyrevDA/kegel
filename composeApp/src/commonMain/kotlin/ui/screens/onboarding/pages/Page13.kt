@@ -38,7 +38,7 @@ fun Page13(
         text = stringResource(Res.string.rate_level_stress),
         fontSize = 24.tdp,
         fontWeight = FontWeight.Medium,
-        color = Color.Black,
+        color = ui.theme.Ink,
         textAlign = TextAlign.Center
     )
 

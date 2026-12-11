@@ -221,26 +221,28 @@ private fun TrainingScreenContent(
             lottie?.let { bytesLottie = Res.readBytes("files/$it.json") }
         }
 
-        Image(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(72.dp)
-                .align(Alignment.TopCenter)
-                .onGloballyPositioned { coord ->
-                    with(density) { paddingTop = coord.size.height.toDp() }
-                },
-            imageVector = vectorResource(Res.drawable.ic_back_top),
-            contentScale = ContentScale.FillBounds,
-            contentDescription = null
-        )
+        if (!ui.theme.storeStyle) {
+            Image(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(72.dp)
+                    .align(Alignment.TopCenter)
+                    .onGloballyPositioned { coord ->
+                        with(density) { paddingTop = coord.size.height.toDp() }
+                    },
+                imageVector = vectorResource(Res.drawable.ic_back_top),
+                contentScale = ContentScale.FillBounds,
+                contentDescription = null
+            )
 
-        Image(
-            modifier = Modifier
-                .size(width = maxHeight * .14F, height = maxHeight * .25F)
-                .align(Alignment.BottomStart),
-            imageVector = vectorResource(Res.drawable.ic_back_bottom),
-            contentDescription = null
-        )
+            Image(
+                modifier = Modifier
+                    .size(width = maxHeight * .14F, height = maxHeight * .25F)
+                    .align(Alignment.BottomStart),
+                imageVector = vectorResource(Res.drawable.ic_back_bottom),
+                contentDescription = null
+            )
+        }
 
         Column(
             modifier = Modifier
@@ -262,7 +264,7 @@ private fun TrainingScreenContent(
                 text = trainingName,
                 style = TextStyle(fontWeight = FontWeight.SemiBold),
                 targetTextSizeHeight = (maxHeight * .05F).value.toDouble().tdp,
-                color = Color.Black,
+                color = ui.theme.Ink,
                 fontSize = { titleTextSize = it },
                 drawContent = {
                     coroutineScope.launch {
@@ -295,7 +297,7 @@ private fun TrainingScreenContent(
                         text = stringResource(Res.string.exercise_complete),
                         fontSize = titleTextSize,
                         fontWeight = FontWeight.SemiBold,
-                        color = Color.Black,
+                        color = ui.theme.Ink,
                         textAlign = TextAlign.Center
                     )
                 } else {
@@ -325,14 +327,14 @@ private fun TrainingScreenContent(
                             },
                             fontSize = titleTextSize,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.Black,
+                            color = ui.theme.Ink,
                             textAlign = TextAlign.End
                         )
                         Text(
                             text = time,
                             fontSize = titleTextSize,
                             fontWeight = FontWeight.SemiBold,
-                            color = Color.Black
+                            color = ui.theme.Ink
                         )
                     }
                 }
@@ -341,7 +343,7 @@ private fun TrainingScreenContent(
                     text = stringResource(Res.string.repetitions) + repeats,
                     fontSize = titleTextSize,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color.Black
+                    color = ui.theme.Ink
                 )
             }
 
@@ -350,7 +352,7 @@ private fun TrainingScreenContent(
                 verticalArrangement = Arrangement.spacedBy(spacedBy)
             ) {
                 TrainingTimer(
-                    modifier = Modifier.size(maxHeight * .23F),
+                    modifier = Modifier.size(if (ui.theme.storeStyle) (maxHeight * .28F).coerceIn(168.dp, 268.dp) else maxHeight * .23F),
                     trainingState = trainingState,
                     onClick = onClickTrainingTimer
                 )
@@ -406,7 +408,7 @@ private fun TopProgress(
         Text(
             text = getTimerText(trainingState.timeTotalCurrentMillis),
             fontSize = 14.tdp,
-            color = Color.DarkGray,
+            color = DarkGray,
             fontWeight = FontWeight.SemiBold
         )
     }
@@ -503,13 +505,50 @@ private fun TrainingTimer(
         }
     }
     val animatedProgress by animateFloatAsState(
-        targetValue = 1F - progress,
+        targetValue = if (progress.isFinite()) (1F - progress).coerceIn(0f, 1f) else 0f,
         animationSpec = tween(durationMillis = 1000, easing = LinearEasing),
         label = "TrainingTimer"
     )
 
     BoxWithConstraints(modifier = modifier.clip(CircleShape)) {
         val maxHeight = maxHeight
+
+        if (ui.theme.storeStyle) {
+            val running = trainingState.state == TrainingState.State.WORK ||
+                trainingState.state == TrainingState.State.REST
+            val action = when (trainingState.state) {
+                TrainingState.State.START, TrainingState.State.PAUSE -> Res.string.start
+                TrainingState.State.COMPLETE -> if (trainingState.trainingCurrent == trainingState.trainingMax)
+                    Res.string.finish else Res.string.forward
+                else -> Res.string.stop
+            }
+            Box(
+                Modifier.fillMaxSize().background(Brush.radialGradient(
+                    0f to ui.theme.Graphite, .52f to ui.theme.Graphite,
+                    .56f to Color(0xFF411D23), .82f to Color(0xFFA02222),
+                    1f to ui.theme.Ember
+                )).clickable(onClick = onClick),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.fillMaxSize(.59f),
+                    progress = { animatedProgress }, color = White,
+                    strokeWidth = 2.dp, trackColor = White.copy(alpha = .18f),
+                    strokeCap = StrokeCap.Round
+                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (running) {
+                        Text((trainingState.timeCurrentMillis / 1000L).toString(),
+                            color = White, fontSize = (maxHeight.value * .16f).sp,
+                            fontWeight = FontWeight.Bold)
+                    }
+                    Text(stringResource(action), color = White,
+                        fontSize = (maxHeight.value * (if (running) .062f else .08f)).sp,
+                        fontWeight = FontWeight.SemiBold)
+                }
+            }
+            return@BoxWithConstraints
+        }
 
         Box(
             modifier = Modifier
@@ -589,6 +628,7 @@ private fun NextButton(
                 vertical = 8.dp
             ),
             imageVector = vectorResource(Res.drawable.ic_next),
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(ui.theme.Ink),
             contentDescription = null
         )
     }
@@ -611,6 +651,7 @@ private fun PrevButton(
                 vertical = 8.dp
             ),
             imageVector = vectorResource(Res.drawable.ic_next),
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(ui.theme.Ink),
             contentDescription = null
         )
     }
@@ -626,7 +667,9 @@ private fun PauseButton(
         modifier = modifier
             .clip(CircleShape)
             .run {
-                if (trainingState.state == TrainingState.State.WORK) {
+                if (ui.theme.storeStyle) {
+                    background(ui.theme.Graphite, CircleShape)
+                } else if (trainingState.state == TrainingState.State.WORK) {
                     background(
                         color = NeonGreen,
                         shape = CircleShape
@@ -660,6 +703,6 @@ private fun getTimerText(timeMillis: Long): String {
     return pluralStringResource(
         resource = Res.plurals.time_remaining,
         quantity = minutes,
-        formatArgs = arrayOf(minutes, secondsStr)
+        formatArgs = arrayOf<Any>(minutes, secondsStr)
     )
 }

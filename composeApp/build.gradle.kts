@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -69,7 +70,12 @@ kotlin {
     }
 
     sourceSets {
+        androidUnitTest.dependencies {
+            implementation("junit:junit:4.13.2")
+        }
+
         androidMain.dependencies {
+            implementation("io.appmetrica.analytics:analytics:8.6.0")
             implementation(compose.preview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.accompanist.systemuicontroller)
@@ -140,8 +146,19 @@ android {
 
     defaultConfig {
         applicationId = "com.kegel.men.exercises"
+        val key = providers.gradleProperty("KEGEL_APPMETRICA_KEY")
+            .orElse(providers.environmentVariable("KEGEL_APPMETRICA_KEY"))
+            .orNull ?: Properties().apply {
+                val local = rootProject.file("local.properties")
+                if (local.isFile) local.inputStream().use { load(it) }
+            }.getProperty("KEGEL_APPMETRICA_KEY", "")
+        require(key.isEmpty() || key.matches(Regex("[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"))) {
+            "Invalid KEGEL_APPMETRICA_KEY"
+        }
+        buildConfigField("String", "KEGEL_APPMETRICA_KEY", "\"$key\"")
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
+        buildConfigField("boolean", "ATTRIBUTION_TEST", "false")
         versionCode = 1
         versionName = "0.0.2"
     }
@@ -155,6 +172,8 @@ android {
     }
     buildTypes {
         getByName("debug") {
+            buildConfigField("boolean", "ATTRIBUTION_TEST",
+                providers.gradleProperty("kegelAttributionTest").orNull.equals("true", ignoreCase = true).toString())
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

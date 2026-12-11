@@ -1,5 +1,8 @@
 package ui.screens.subscription
 
+import Platform
+import getPlatform
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -135,6 +138,19 @@ fun SubscriptionScreen(
     onClickSubRuStore: (selected: Int) -> Unit = {},
     viewModel: SubscriptionViewModel = koinViewModel(),
 ) {
+    if (getPlatform().name == Platform.Name.ANDROID) {
+        val products by viewModel.storeProducts.collectAsState()
+        val hasAccess by viewModel.isSub.collectAsState()
+        RuStoreSubscriptionScreen(
+            products = products,
+            hasAccess = hasAccess,
+            onPurchase = onClickSubRuStore,
+            onRetry = viewModel::loadProducts,
+            onBack = { navigationActions.navigateToMapScreen(popUpTo = true) },
+        )
+        return
+    }
+
     val reviews = generateReviews()
     val priceMonthState by viewModel.priceMonth.collectAsState(Dispatchers.Main)
     val priceYearState by viewModel.priceYear.collectAsState(Dispatchers.Main)
